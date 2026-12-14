@@ -244,9 +244,53 @@ body.sx.hb1 .yc i[data-d].f.ho:not(.sel):not(.hv){box-shadow:0 0 0 2px rgba(255,
 .g1 .d.t{width:17px;height:17px;border-radius:2px}
 .g2{--hh:10.5px}
 .g2 .d.t{width:21px;height:21px;border-radius:3px}
+
+/* Markierung MK */
+body.mk1 .yc i[data-d],body.mk2 .yc i[data-d],body.mk3 .yc i[data-d]{transition:filter var(--hout) ease var(--hd),box-shadow var(--hout) ease,background-color var(--hout) ease}
+body.mk1 .yc i[data-d].sel,body.mk2 .yc i[data-d].sel,body.mk3 .yc i[data-d].sel{transition:filter var(--hout) ease var(--hd),box-shadow var(--hin) ease,background-color var(--hin) ease}
+/* MK1 hell gefüllt, Wochenende/Feiertag behalten ihren Farbton */
+body.sx.mk1 .yc i[data-d].sel{background:#e6ebf5!important;box-shadow:0 0 0 2px rgba(255,255,255,0),0 0 6px rgba(0,0,0,.9)!important}
+body.sx.mk1 .yc i[data-d].sel.we{background:rgb(200,188,255)!important}
+body.sx.mk1 .yc i[data-d].sel.ho{background:rgb(170,225,192)!important}
+body.sx.mk1 .yc i[data-d].sel.t{box-shadow:inset 0 0 0 2px var(--now),0 0 6px rgba(0,0,0,.9)!important}
+/* MK2 blau gefüllt, Wochenende/Feiertag als Balken unten */
+body.sx.mk2 .yc i[data-d].sel{background:#8fb6ff!important;box-shadow:0 0 0 2px rgba(255,255,255,0),0 0 6px rgba(0,0,0,.9)!important}
+body.sx.mk2 .yc i[data-d].sel.we{box-shadow:inset 0 -4px 0 rgb(200,188,255),0 0 6px rgba(0,0,0,.9)!important}
+body.sx.mk2 .yc i[data-d].sel.ho{box-shadow:inset 0 -4px 0 rgb(170,225,192),0 0 6px rgba(0,0,0,.9)!important}
+body.sx.mk2 .yc i[data-d].sel.t{box-shadow:inset 0 0 0 2px #fff,0 0 6px rgba(0,0,0,.9)!important}
+/* MK3 Rand innen, Fläche bleibt, Zahl weiß */
+body.sx.mk3 .yc i[data-d].sel{box-shadow:inset 0 0 0 2px #fff,0 0 6px rgba(0,0,0,.9)!important}
+body.sx.mk3 .yc i[data-d].sel.f{background:rgba(255,255,255,.08)!important}
+body.sx.mk3 .yc i[data-d].sel.f.we{background:rgba(170,150,255,.18)!important}
+body.sx.mk3 .yc i[data-d].sel.f.ho{background:rgba(150,200,170,.2)!important}
+/* Zahlen */
+body.sx.mk1 .n4 .mg i.sel s,body.sx.mk2 .n4 .mg i.sel s,body.sx.mk1 .n4 .mg i.sel.hv s,body.sx.mk2 .n4 .mg i.sel.hv s{color:#0b1122!important}
+body.sx.mk3 .n4 .mg i.sel s{color:#fff!important}
+body.sx.mk3 .n4 .mg i.sel.t s{color:#0b1122!important}
+/* MK3-Varianten */
+body.sx.mk3a .yc i[data-d].sel.we{box-shadow:inset 0 0 0 2px rgb(200,188,255),0 0 6px rgba(0,0,0,.9)!important}
+body.sx.mk3a .yc i[data-d].sel.ho{box-shadow:inset 0 0 0 2px rgb(170,225,192),0 0 6px rgba(0,0,0,.9)!important}
+body.sx.mk3a .n4 .mg i.sel.we s{color:rgb(214,205,255)!important}
+body.sx.mk3a .n4 .mg i.sel.ho s{color:rgb(190,240,210)!important}
+body.sx.mk3a .yc i[data-d].sel.f.we{background:rgba(170,150,255,.3)!important}
+body.sx.mk3a .yc i[data-d].sel.f.ho{background:rgba(150,200,170,.32)!important}
+body.sx.mk3b .yc i[data-d].sel.we,body.sx.mk3b .yc i[data-d].sel.f.we{background:rgba(150,128,255,.95)!important}
+body.sx.mk3b .yc i[data-d].sel.ho,body.sx.mk3b .yc i[data-d].sel.f.ho{background:rgba(110,190,145,.95)!important}
+body.sx.mk3c .yc i[data-d].sel.we{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px rgb(170,150,255),0 0 6px rgba(0,0,0,.9)!important}
+body.sx.mk3c .yc i[data-d].sel.ho{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px rgb(130,200,160),0 0 6px rgba(0,0,0,.9)!important}
+body.sx.mk3c .yc i[data-d].sel.f.we{background:rgba(170,150,255,.22)!important}
+body.sx.mk3c .yc i[data-d].sel.f.ho{background:rgba(150,200,170,.24)!important}
+/* MK3: gleiche Schattenlisten für weiches Ein-/Ausblenden (HB1) */
+body.sx.hb1.mk3 .yc i[data-d]:not(.sel):not(.f){box-shadow:inset 0 0 0 2px rgba(255,255,255,0),0 0 6px rgba(0,0,0,.9)!important}
+body.sx.hb1.mk3 .yc i[data-d].f:not(.sel):not(.hv){box-shadow:inset 0 0 0 2px rgba(255,255,255,0),inset 0 0 0 1px var(--next),0 0 6px rgba(0,0,0,.9)!important}
+body.sx.hb1.mk3 .yc i[data-d].f.we:not(.sel):not(.hv){box-shadow:inset 0 0 0 2px rgba(200,188,255,0),inset 0 0 0 1px var(--weR),0 0 6px rgba(0,0,0,.9)!important}
+body.sx.hb1.mk3 .yc i[data-d].f.ho:not(.sel):not(.hv){box-shadow:inset 0 0 0 2px rgba(170,225,192,0),inset 0 0 0 1px var(--hoR),0 0 6px rgba(0,0,0,.9)!important}
+body.sx.mk3 .yc i[data-d].sel.f{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 1px var(--next),0 0 6px rgba(0,0,0,.9)!important}
+body.sx.mk3.mk3a .yc i[data-d].sel.f.we{box-shadow:inset 0 0 0 2px rgb(200,188,255),inset 0 0 0 1px var(--weR),0 0 6px rgba(0,0,0,.9)!important}
+body.sx.mk3.mk3a .yc i[data-d].sel.f.ho{box-shadow:inset 0 0 0 2px rgb(170,225,192),inset 0 0 0 1px var(--hoR),0 0 6px rgba(0,0,0,.9)!important}
 </style>
 </head>
-<body class="gr g1 st3 sx hzd hzy hb1">
+<body class="mk3 mk3a gr g1 st3 sx hzd hzy hb1">
 <canvas id="sky" aria-hidden="true"></canvas>
 <main>
 
