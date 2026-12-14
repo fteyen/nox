@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Heute</title>
-<meta name="claude:search" content="Dunkle, minimale Startseite mit Sternenhimmel, dessen Farbe sich nach der Tageszeit richtet, und einem kleinen Mond mit echter Mondphase. In der Mitte stehen Wochentag, Datum und Uhrzeit in Monospace-Schrift mit einer Reihe kleiner Quadrate für den Monat. Unten rechts wechselt Heute · Jahr zur Jahresansicht mit zwölf Mini-Monaten, Wochentagen und Kalenderwochen; beim Darüberfahren erscheinen Tageszahlen und blenden langsam aus.">
+<meta name="claude:search" content="Dunkle, minimale Startseite mit Sternenhimmel, dessen Farbe sich nach der Tageszeit richtet, und einem kleinen Mond mit echter Mondphase. In der Mitte stehen Wochentag, Datum und Uhrzeit in Monospace-Schrift mit einer Reihe kleiner Quadrate für den Monat. Unten rechts wechselt Heute · Jahr zur Jahresansicht mit zwölf Mini-Monaten, Wochentagen und Kalenderwochen; beim Darüberfahren erscheinen Tageszahlen und blenden langsam aus. Jahresansicht mit dem laufenden und den drei kommenden Jahren: Tage antippen oder einen Kasten aufziehen, KW antippen markiert Woche oder Arbeitstage; die Zeile zählt Tage, Arbeitstage, Wochenendtage und Feiertage. Markierungen bleiben im Cookie gespeichert.">
 <link rel="icon" id="fav" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230a1020'/%3E%3Crect x='14' y='52' width='36' height='3' rx='1.5' fill='%236f8cff'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/ibm-plex-mono-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -98,14 +98,68 @@ main{overflow:auto}
 .clr:hover{color:var(--hov)}
 .cnt{color:var(--ink)}
 .yc i.sel{box-shadow:0 0 0 2px #8fb6ff,0 0 6px rgba(0,0,0,.9)!important;z-index:1}
+.yc i.sel.f{box-shadow:0 0 0 2px #8fb6ff,inset 0 0 0 1px var(--next),0 0 6px rgba(0,0,0,.9)!important}
+.yc i.sel.we.f{box-shadow:0 0 0 2px #8fb6ff,inset 0 0 0 1px rgba(170,150,255,.6),inset 0 0 0 9px rgba(170,150,255,.16),0 0 6px rgba(0,0,0,.9)!important}
+.yc i.sel.ho.f{box-shadow:0 0 0 2px #8fb6ff,inset 0 0 0 1px rgba(150,200,170,.75),inset 0 0 0 9px rgba(150,200,170,.18),0 0 6px rgba(0,0,0,.9)!important}
 .n4 i.sel s{background:none;opacity:1;color:#0b1122;font-weight:400;width:var(--c);height:var(--c)}
 .n4 i.sel.f s{color:var(--dim)}.n4 i.sel.t s{color:#fff}
 main{padding-bottom:72px}
+#yhead{display:flex;align-items:center;justify-content:center;gap:10px}
+#yhead h1{margin:0}
+#vyear #yhead{margin-bottom:10px}
+.yn{font:inherit;font-size:30px;font-weight:300;line-height:1;color:var(--dim);background:transparent;border:0;width:42px;height:42px;border-radius:8px;cursor:pointer;text-shadow:inherit}
+.yn:hover{color:var(--hov)}
+.yn:focus-visible{outline:2px solid var(--hov);outline-offset:2px}
+#yhead.noarr .yn{visibility:hidden}
+#yhead.l2 #yt{font-size:clamp(22px,3.2vw,34px)}
+.ysep{grid-column:1/-1;margin:26px 0 0;font-weight:300;font-size:clamp(26px,3.6vw,40px);color:var(--ink);text-align:center}
+#ygrid{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#vyear{position:relative;z-index:1}
+#band{position:fixed;display:none;pointer-events:none;z-index:0;border-radius:4px}
+.c1 #band{box-shadow:inset 0 0 0 1px rgba(143,182,255,.4)}
+.c2 #band{background:rgba(143,182,255,.07)}
+.c3 #band{display:none!important}
+.yc i.pre{box-shadow:0 0 0 1px rgba(143,182,255,.6),0 0 6px rgba(0,0,0,.9)!important}
+.yc i.sel.prx{box-shadow:0 0 0 1px rgba(143,182,255,.3),0 0 6px rgba(0,0,0,.9)!important}
+.clr.x{display:inline-grid;place-items:center;width:42px;height:42px;vertical-align:middle;margin:-12px -8px -12px -6px;text-decoration:none;font-size:18px;border-radius:8px}
+.clr.x:hover{background:rgba(143,182,255,.12)}
+#vyear.e2 .y1{--c:17px;--q:17px;--gp:4px}
+#vyear.e2 .mg b,#vyear.e2 .mg u,#vyear.e2 .mg i s{font-size:13px}
+#vyear.e2 .yc .ml{font-size:15px;margin-bottom:6px}
+#vyear.e2 .j3{gap:26px 34px}
+#vyear.e2 .tm{font-size:16px}
+#vyear.e3 .y1{--c:21px;--q:21px;--gp:4px}
+#vyear.e3 .mg b,#vyear.e3 .mg u,#vyear.e3 .mg i s{font-size:15px}
+#vyear.e3 .yc .ml{font-size:17px;margin-bottom:8px}
+#vyear.e3 .j3{gap:30px 40px}
+#vyear.e3 .tm{font-size:17px}
+#vyear.e3 .yc i{border-radius:3px}
+@media(max-width:1000px){#vyear.e3 .y1.j3{grid-template-columns:repeat(3,auto)}}
+@media(max-width:760px){#vyear.e3 .y1.j3,#vyear.e2 .y1.j3{grid-template-columns:repeat(2,auto)}}
+@media(max-width:480px){#vyear.e3 .y1.j3{grid-template-columns:auto}}
+.yend{grid-column:1/-1;margin:40px 0 8px;text-align:center;color:var(--dim);font-size:14px}
+/* O1 Einblenden */
+.o1 .ysep,.o1 .yend{transition:opacity .8s ease}
+.o1 .ysep:not(.in),.o1 .yend:not(.in){opacity:0}
+/* O2 Aufsteigen */
+.o2 .ysep,.o2 .yend,.o2 .mg.nx{transition-property:opacity,transform;transition-duration:.6s;transition-timing-function:ease-out}
+.o2 .ysep:not(.in),.o2 .yend:not(.in),.o2 .mg.nx:not(.in){opacity:0;transform:translateY(16px)}
+/* O3 Linie */
+.o3 .ysep::before,.o3 .yend::before{content:'';display:block;height:1px;width:0;margin:0 auto 16px;background:rgba(143,182,255,.45);transition:width .9s ease}
+.o3 .ysep.in::before,.o3 .yend.in::before{width:min(360px,70%)}
+.o3 .ysep span,.o3 .ysep{transition:color .5s ease .6s}
+.o3 .ysep:not(.in){color:transparent}
+.o3 .yend span{transition:opacity .5s ease .6s}
+.o3 .yend:not(.in) span{opacity:0}
+.seen,.seen::before,.seen span{transition:none!important}
+.clr.undo:hover{color:#ff8a8a;text-decoration-color:#ff8a8a;text-shadow:0 0 6px rgba(255,90,90,.85),0 0 14px rgba(255,60,60,.55)}
+@media (prefers-reduced-motion:reduce){.ysep,.yend,.mg.nx,.ysep::before,.yend::before{transition:none!important}}
 </style>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <main>
+
   <div id="vday">
     <div class="wd" id="wd"></div>
     <h1 id="dt"></h1>
@@ -113,7 +167,7 @@ main{padding-bottom:72px}
     <div class="tm" id="tm"></div>
   </div>
   <div id="vyear" hidden>
-    <h1 id="yt"></h1>
+    <div id="yhead"><button class="yn" data-step="-1" aria-label="zurück">‹</button><h1 id="yt"></h1><button class="yn" data-step="1" aria-label="weiter">›</button></div>
     <div class="tm" id="ytm"></div>
     <div class="yc j3" id="ygrid"></div>
   </div>
@@ -248,7 +302,7 @@ function setLine(segs){
   const o=tmEl.animate([{opacity:1},{opacity:0}],{duration:100,easing:'ease-out',fill:'forwards'});anims.push(o);
   o.onfinish=()=>{tmEl.innerHTML=segsHTML(segs);anims.push(tmEl.animate([{opacity:0},{opacity:1}],{duration:150,easing:'ease-in'}));o.cancel();};
 }
-function timeSegs(){if(typeof view!=='undefined'&&view==='year'&&SEL.size)return countSegs();const n=new Date();return[[n.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' · KW '+kw(n),'']];}
+function timeSegs(){if(typeof view!=='undefined'&&view==='year'&&SEL.size)return countSegs();if(typeof view!=='undefined'&&view==='year'&&typeof LAST!=='undefined'&&LAST&&Date.now()<undoTo)return[['Auswahl aufgehoben',''],[' · ',''],['rückgängig','clr undo']];const n=new Date(),r=[[n.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' · KW '+kw(n),'']];if(typeof view!=='undefined'&&view==='year'&&OFF)r.push([' · ',''],['zurück zu heute','clr home']);return r;}
 function clearHover(){
   hDay=0;document.querySelectorAll('.d.hv').forEach(d=>d.classList.remove('hv'));
   setLine(timeSegs());
@@ -275,33 +329,44 @@ const MS=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','De
 let view='day';
 let yv='y1';
 const WD=['M','D','M','D','F','S','S'];
+let LV='l1',OFF=0,NY=4;const Y0=new Date().getFullYear();
+function monthList(){const n=new Date();
+  if(LV==='l1')return Array.from({length:12},(_,m)=>[Y0+OFF,m]);
+  if(LV==='l2')return Array.from({length:12},(_,i)=>{const a=n.getFullYear()*12+n.getMonth()+OFF+i;return[Math.floor(a/12),a%12];});
+  const o=[];for(let y=Y0;y<Y0+NY;y++)for(let m=0;m<12;m++)o.push([y,m]);return o;}
 function yearHTML(){
-  const n=new Date(),y=n.getFullYear(),H=holidays(y),today=+new Date(y,n.getMonth(),n.getDate());
-  const sq=d=>{const t=+d<today?'p':+d===today?'t':'f',w=d.getDay(),ho=H.get(d.getMonth()+'-'+d.getDate());
-    const k=d.getMonth()+'-'+d.getDate();return `<i class="${t}${ho?' ho':(w===0||w===6)?' we':''}${SEL.has(k)?' sel':''}" data-d="${k}">${yv==='y2'?d.getDate():mv==='m3'?'<s>'+d.getDate()+'</s>':''}</i>`;};
-  const g=document.getElementById('ygrid');g.className='yc j3 '+yv+' '+mv+' '+nv;
-  return MS.map((nm,m)=>{const lead=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate();
-    const cur=m===n.getMonth()?' cur':'';
-    if(yv==='y0')return `<div class="mm"><span class="ml${cur}">${nm}</span>${'<i class="e"></i>'.repeat(lead)}${Array.from({length:dim},(_,i)=>sq(new Date(y,m,i+1))).join('')}</div>`;
-    let h=`<div class="mg"><span class="ml${cur}">${nm}</span><b></b>${mv==='m2'?'<b></b>':''}${WD.map(x=>`<b>${x}</b>`).join('')}`;
+  const n=new Date(),today=+new Date(n.getFullYear(),n.getMonth(),n.getDate()),HC={};
+  const sq=d=>{const y=d.getFullYear(),H=HC[y]||(HC[y]=holidays(y)),t=+d<today?'p':+d===today?'t':'f',w=d.getDay(),ho=H.get(d.getMonth()+'-'+d.getDate());
+    const k=y+'-'+d.getMonth()+'-'+d.getDate();return `<i class="${t}${ho?' ho':(w===0||w===6)?' we':''}${SEL.has(k)?' sel':''}" data-d="${k}"><s>${d.getDate()}</s></i>`;};
+  const g=document.getElementById('ygrid');g.className='yc j3 '+yv+' '+mv+' '+nv+' '+LV;
+  return monthList().map(([y,m],idx)=>{const lead=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate();
+    const cur=(m===n.getMonth()&&y===n.getFullYear())?' cur':'';
+    const nm=MS[m]+(LV==='l2'&&(m===0||idx===0)?' '+y:'');
+    let h=(LV==='l3'&&m===0&&idx>0)?`<h2 class="ysep" data-k="y${y}">${y}</h2>`:'';
+    h+=`<div class="mg${LV==='l3'&&y>Y0?' nx':''}" data-k="${y}-${m}" style="transition-delay:${(m%4)*70}ms"><span class="ml${cur}">${nm}</span><b></b>${WD.map(x=>`<b>${x}</b>`).join('')}`;
     let d=1-lead;
     while(d<=dim){h+=`<u role="button" tabindex="0" title="Woche markieren">${kw(new Date(y,m,Math.max(1,d)))}</u>`;
-      if(mv==='m2')h+=d>=1?`<em>${d}</em>`:'<em></em>';
       for(let k=0;k<7;k++,d++){if(d<1||d>dim){h+='<i class="e"></i>';continue;}
         let c=sq(new Date(y,m,d));
-        if(k===0&&mv==='m1')c=c.replace('<i class="','<i class="mz ').replace('></i>',`>${d}</i>`);
-        if(k===0&&mv==='m3')c=c.replace('<i class="','<i class="mz ');
+        if(k===0)c=c.replace('<i class="','<i class="mz ');
         h+=c;}}
-    return h+'</div>';}).join('');
+    return h+'</div>';}).join('')+(LV==='l3'?`<div class="yend" data-k="end"><span>Ende · Dezember ${Y0+NY-1}</span></div>`:'');
 }
+function headText(){const L=monthList(),[y1,m1]=L[0],[y2,m2]=L[L.length-1];
+  if(LV==='l1')return String(y1);
+  if(LV==='l2')return MS[m1]+' '+y1+' – '+MS[m2]+' '+y2;
+  return String(Y0);}
 function renderYear(){
-  document.getElementById('yt').textContent=new Date().getFullYear();
+  document.getElementById('yt').textContent=headText();
+  document.getElementById('yhead').classList.toggle('noarr',LV==='l3');document.getElementById('yhead').classList.toggle('l2',LV==='l2');
   document.getElementById('ygrid').innerHTML=yearHTML();
+  if(typeof watchYears==='function')watchYears();
 }
+function step(k){if(LV==='l3')return;OFF+=k;renderYear();lineKey='';if(!hDay)setLine(timeSegs());}
 const yg=document.getElementById('ygrid');
 let ZH=3000,ZF=5000;
 function showNum(t){
-  let n=t.querySelector('s');if(!n){n=document.createElement('s');n.textContent=t.dataset.d.split('-')[1];t.appendChild(n);}
+  let n=t.querySelector('s');if(!n){n=document.createElement('s');n.textContent=t.dataset.d.split('-')[2];t.appendChild(n);}
   n.getAnimations().forEach(a=>a.cancel());
   n.style.opacity=1;t.dataset.hold=1;
 }
@@ -313,12 +378,12 @@ function fadeNum(t){
 }
 let lastT=null;
 yg.addEventListener('pointerover',e=>{const t=e.target.closest('i[data-d]');if(!t)return;
-  if(lastT&&lastT!==t)fadeNum(lastT);showNum(t);lastT=t;
+  if(drag&&drag.on){return;}if(lastT&&lastT!==t)fadeNum(lastT);showNum(t);lastT=t;
   yg.querySelectorAll('.hv').forEach(x=>x.classList.remove('hv'));t.classList.add('hv');
-  const [m,d]=t.dataset.d.split('-').map(Number),L=label2(m,d);hDay=-1;setLine(L);});
+  const [yy,m,d]=t.dataset.d.split('-').map(Number),L=label2(m,d,yy);if(!(drag&&drag.on)){hDay=-1;setLine(L);}});
 yg.addEventListener('pointerleave',()=>{if(lastT){fadeNum(lastT);lastT=null;}yg.querySelectorAll('.hv').forEach(x=>x.classList.remove('hv'));clearHover();});
-function label2(m,d){const y=new Date().getFullYear(),dt=new Date(y,m,d),ho=holidays(y).get(m+'-'+d),we=dt.getDay()%6===0;
-  const segs=[[`${dt.toLocaleDateString('de-DE',{weekday:'short'}).replace('.','')}, ${d}. ${MON[m]}`,'']];
+function label2(m,d,y){const dt=new Date(y,m,d),ho=holidays(y).get(m+'-'+d),we=dt.getDay()%6===0;
+  const segs=[[`${dt.toLocaleDateString('de-DE',{weekday:'short'}).replace('.','')}, ${d}. ${MON[m]}${y!==new Date().getFullYear()?' '+y:''}`,'']];
   if(ho)segs.push([' · ',''],[ho,'hol']);else if(we)segs.push([' · ',''],['Wochenende','wee']);return segs;}
 const swb=document.getElementById('swbox');
 function setView(v){
@@ -334,12 +399,22 @@ swb.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)ret
 addEventListener('hashchange',()=>setView(location.hash.slice(1)));
 ZH=3000;ZF=5000;let mv='m3',nv='n4';
 /* Markieren und zählen */
-const isWork=k=>{const [m,d]=k.split('-').map(Number),y=new Date().getFullYear(),w=new Date(y,m,d).getDay();return w>0&&w<6&&!holidays(y).get(k);};
-function countSegs(){const n=SEL.size,w=[...SEL].filter(isWork).length;
-  return[[`${n} ${n===1?'Tag':'Tage'} markiert`,'cnt'],[` · ${w} ${w===1?'Arbeitstag':'Arbeitstage'} · `,''],['aufheben','clr']];}
-function selChanged(){
+const isWork=k=>{const [y,m,d]=k.split('-').map(Number),w=new Date(y,m,d).getDay();return w>0&&w<6&&!holidays(y).get(m+'-'+d);};
+const isWeekday=k=>{const p=k.split('-').map(Number),w=(p.length===3?new Date(p[0],p[1],p[2]):new Date(new Date().getFullYear(),p[0],p[1])).getDay();return w>0&&w<6;};
+/* Zählung: Arbeitstage + Wochenende + Feiertage (Mo–Fr) = alle markierten Tage */
+function countSegs(){const n=SEL.size,a=[...SEL],w=a.filter(isWork).length,we=a.filter(k=>!isWeekday(k)).length,ft=n-w-we;
+  let t=` · ${w} ${w===1?'Arbeitstag':'Arbeitstage'}`;
+  if(we)t+=` · ${we} ${we===1?'Wochenendtag':'Wochenendtage'}`;
+  if(ft)t+=` · ${ft} ${ft===1?'Feiertag':'Feiertage'}`;
+  return[[`${n} ${n===1?'Tag':'Tage'}`,'cnt'],[t+' · ',''],[XV!=='x2'&&XV!=='x3'?'✕':'aufheben',XV!=='x2'&&XV!=='x3'?'clr x':'clr']];}
+const CK='nox_tage',CP=location.pathname.replace(/[^/]*$/,'')||'/',D0=Date.UTC(2000,0,1);
+function saveSel(){try{const v=[...SEL].map(k=>{const [y,m,d]=k.split('-').map(Number);return Math.round((Date.UTC(y,m,d)-D0)/864e5).toString(36);}).join('.');
+  document.cookie=v?`${CK}=${v};max-age=31536000;path=${CP};SameSite=Lax`:`${CK}=;max-age=0;path=${CP};SameSite=Lax`;}catch(e){}}
+function loadSel(){try{const m=document.cookie.match(new RegExp('(?:^|; )'+CK+'=([^;]*)'));if(!m||!m[1])return;
+  m[1].split('.').forEach(t=>{const n=parseInt(t,36);if(!isFinite(n))return;const d=new Date(D0+n*864e5);SEL.add(d.getUTCFullYear()+'-'+d.getUTCMonth()+'-'+d.getUTCDate());});}catch(e){}}
+function selChanged(){saveSel();if(SEL.size&&typeof LAST!=='undefined')LAST=null;
   yg.querySelectorAll('i[data-d]').forEach(i=>i.classList.toggle('sel',SEL.has(i.dataset.d)));
-  if(hDay<=0||!lastT){hDay=0;lineKey='';setLine(timeSegs());}
+  if(hDay<=0||!lastT||(drag&&drag.on)){hDay=0;lineKey='';setLine(timeSegs());}
 }
 function rowCells(u){const out=[];let e=u.nextElementSibling;for(let k=0;k<7&&e;k++,e=e.nextElementSibling)if(e.matches('i[data-d]'))out.push(e.dataset.d);return out;}
 /* KW: Folge ganze Woche → nur Arbeitstage → aus; waren zuletzt nur Arbeitstage gewählt, beginnt die nächste Woche damit (Arbeitstage → ganze Woche → aus). */
@@ -358,16 +433,114 @@ function cycleWeek(u){
   if(st==='none')ROWS.delete(key);else{ROWS.set(key,r);if(work.length&&work.length<all.length)wkMode=st;}
   selChanged();
 }
-function clearSel(){SEL.clear();ROWS.clear();wkMode='all';selChanged();}
-yg.addEventListener('click',e=>{
+let LAST=null,undoTo=0,undoTm=0;
+function clearSel(){if(!SEL.size)return;LAST={sel:new Set(SEL),rows:new Map(ROWS),mode:wkMode};undoTo=Date.now()+8000;
+  SEL.clear();ROWS.clear();wkMode='all';selChanged();
+  clearTimeout(undoTm);undoTm=setTimeout(()=>{lineKey='';if(!hDay)setLine(timeSegs());},8050);}
+function undoSel(){if(!LAST)return;LAST.sel.forEach(k=>SEL.add(k));LAST.rows.forEach((v,k)=>ROWS.set(k,v));wkMode=LAST.mode;LAST=null;undoTo=0;clearTimeout(undoTm);selChanged();}
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&LAST&&!SEL.size){e.preventDefault();undoSel();}});
+yg.addEventListener('click',e=>{if(noClick){noClick=false;e.stopPropagation();return;}
   const u=e.target.closest('u');if(u){cycleWeek(u);return;}
   const t=e.target.closest('i[data-d]');if(!t)return;
   const k=t.dataset.d;SEL.has(k)?SEL.delete(k):SEL.add(k);lastT=null;selChanged();
 });
 yg.addEventListener('keydown',e=>{const u=e.target.closest('u');if(u&&(e.key==='Enter'||e.key===' ')){e.preventDefault();cycleWeek(u);}});
-document.getElementById('ytm').addEventListener('click',e=>{if(e.target.closest('.clr'))clearSel();});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&SEL.size)clearSel();});
-size();render();yv='y1';setView(location.hash.slice(1));start();
+document.getElementById('ytm').addEventListener('click',e=>{const c=e.target.closest('.clr');if(!c)return;e.stopPropagation();if(c.classList.contains('undo')){undoSel();return;}if(c.classList.contains('home')){OFF=0;renderYear();lineKey='';setLine(timeSegs());}else clearSel();});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(drag&&drag.on){drag.keys=null;SEL.clear();drag.base.forEach(k=>SEL.add(k));endDrag();selChanged();return;}if(SEL.size)clearSel();});
+document.getElementById('yhead').addEventListener('click',e=>{const b=e.target.closest('.yn');if(b)step(+b.dataset.step);});
+addEventListener('keydown',e=>{if(view!=='year'||e.target.closest('input,textarea'))return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);});
+const mainEl=document.querySelector('main');
+mainEl.addEventListener('scroll',()=>{if(LV==='l3'&&NY<4&&mainEl.scrollTop+mainEl.clientHeight>mainEl.scrollHeight-300){NY++;const st=mainEl.scrollTop;renderYear();mainEl.scrollTop=st;}});
+/* Bereich aufziehen */
+const SEEN=new Set();let io=null,OV='o1';
+function watchYears(){if(io)io.disconnect();
+  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');SEEN.add(e.target.dataset.k);io.unobserve(e.target);}}),{root:mainEl,threshold:.25});
+  yg.querySelectorAll('.ysep,.yend,.mg.nx').forEach(el=>{if(SEEN.has(el.dataset.k)){el.classList.add('in','seen');requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('seen')));}else io.observe(el);});}
+const oinfo={
+  o1:'<b>O1 Einblenden.</b> Die nächste Jahreszahl blendet beim Hineinscrollen langsam ein (0,8 s), ebenso am Ende „Ende · Dezember 2029“. Meine Empfehlung: am ruhigsten.',
+  o2:'<b>O2 Aufsteigen.</b> Jahreszahl und Monate des neuen Jahres steigen leicht auf (16 px) und blenden ein, Monat für Monat etwas versetzt. Das Ende ebenso.',
+  o3:'<b>O3 Linie.</b> Eine feine blaue Linie wächst aus der Mitte, danach erscheint die Jahreszahl. Am Ende schließt eine Linie mit „Ende · Dezember 2029“ ab.'
+};
+function setO(x){OV=oinfo[x]?x:'o1';document.body.classList.remove('o1','o2','o3');document.body.classList.add(OV);SEEN.clear();document.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===OV));showInfo();renderYear();mainEl.scrollTop=0;}
+document.querySelectorAll('[data-o]').forEach(b=>b.addEventListener('click',()=>setO(b.dataset.o)));
+let QV='q1',drag=null,noClick=false,CV='c1';
+const cinfo={
+  c1:'<b>C1 Feine Linie.</b> Der Kasten ist nur eine 1-px-Linie in gedämpftem Blau (40 %), ohne Fläche. Meine Empfehlung: man sieht den Bereich, aber nichts leuchtet.',
+  c2:'<b>C2 Nur Fläche.</b> Kein Rand, nur ein Hauch Blau (7 %) über dem Bereich.',
+  c3:'<b>C3 Ohne Kasten.</b> Kein Kasten. Die Tage im Bereich bekommen beim Ziehen nur einen feinen Rand; markiert wird erst beim Loslassen.'
+};
+function setC(x){CV=cinfo[x]?x:'c1';document.body.classList.remove('c1','c2','c3');document.body.classList.add(CV);document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===CV));showInfo();}
+document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>setC(b.dataset.c)));
+const band=document.createElement('div');band.id='band';document.querySelector('main').prepend(band);
+const cellAt=(x,y)=>{const e=document.elementFromPoint(x,y);return e&&e.closest&&e.closest('#ygrid i[data-d]');};
+const kDate=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m,d);};
+function rangeKeys(a,b){let x=kDate(a),z=kDate(b);if(x>z)[x,z]=[z,x];const o=[];for(const d=new Date(x);d<=z;d.setDate(d.getDate()+1))o.push(d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate());return o;}
+function dragApply(x,y){
+  let keys=[];
+  if(QV==='q1'){const r={l:Math.min(x,drag.x0),r:Math.max(x,drag.x0),t:Math.min(y,drag.y0),b:Math.max(y,drag.y0)};
+    Object.assign(band.style,{display:'block',left:r.l+'px',top:r.t+'px',width:(r.r-r.l)+'px',height:(r.b-r.t)+'px'});
+    keys=[...yg.querySelectorAll('i[data-d]')].filter(i=>{const b=i.getBoundingClientRect();return b.right>r.l&&b.left<r.r&&b.bottom>r.t&&b.top<r.b;}).map(i=>i.dataset.d);}
+  else{const c=cellAt(x,y);
+    if(QV==='q2'){if(c)drag.last=c.dataset.d;keys=drag.last&&drag.k0?rangeKeys(drag.k0,drag.last):[];}
+    else{if(c)drag.paint.add(c.dataset.d);keys=[...drag.paint];}}
+  if(CV==='c3'){drag.keys=keys;const ks=new Set(keys);yg.querySelectorAll('i[data-d]').forEach(i=>{const h=ks.has(i.dataset.d);i.classList.toggle('pre',h&&drag.add);i.classList.toggle('prx',h&&!drag.add);});return;}
+  SEL.clear();drag.base.forEach(k=>SEL.add(k));keys.forEach(k=>drag.add?SEL.add(k):SEL.delete(k));selChanged();
+}
+function startDrag(){drag.on=true;clearTimeout(drag.tm);if(drag.k0)drag.paint.add(drag.k0);dragApply(drag.x,drag.y);}
+function endDrag(){if(!drag)return;yg.querySelectorAll('.pre,.prx').forEach(i=>i.classList.remove('pre','prx'));
+  if(drag.on&&drag.keys){drag.keys.forEach(k=>drag.add?SEL.add(k):SEL.delete(k));drag.keys=null;selChanged();}clearTimeout(drag.tm);if(drag.on){noClick=true;setTimeout(()=>noClick=false,60);}band.style.display='none';drag=null;}
+yg.addEventListener('pointerdown',e=>{
+  if(e.button>0||e.target.closest('u'))return;
+  const c=e.target.closest('i[data-d]');if(!c&&!e.target.closest('.mg'))return;
+  const k0=c?c.dataset.d:null;
+  drag={x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,k0,add:!(k0&&SEL.has(k0)),base:new Set(SEL),paint:new Set(),on:false,touch:e.pointerType!=='mouse',id:e.pointerId};
+  if(drag.touch)drag.tm=setTimeout(()=>{if(drag&&!drag.on)startDrag();},350);
+});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;drag.x=e.clientX;drag.y=e.clientY;
+  const dist=Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0);
+  if(!drag.on){if(drag.touch){if(dist>8){clearTimeout(drag.tm);drag=null;}return;}if(dist>5)startDrag();return;}
+  dragApply(e.clientX,e.clientY);});
+addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id)endDrag();});
+addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id){drag.keys=null;if(drag.on){SEL.clear();drag.base.forEach(k=>SEL.add(k));selChanged();}endDrag();}});
+yg.addEventListener('touchmove',e=>{if(drag&&drag.on)e.preventDefault();},{passive:false});
+yg.addEventListener('contextmenu',e=>{if(drag)e.preventDefault();});
+const einfo={
+  e1:'<b>E1 Stand.</b> Quadrate 13 px, Zahlen 11 px.',
+  e2:'<b>E2 Größer.</b> Quadrate 17 px, Zahlen 13 px, Monatsnamen 15 px.',
+  e3:'<b>E3 Groß.</b> Quadrate 21 px, Zahlen 15 px, Monatsnamen 17 px. Gut lesbar, braucht aber mehr Platz (bei schmalen Fenstern 3, 2 oder 1 Spalte). Meine Empfehlung, weil dir die Schrift zu klein ist.'
+};
+let EV='e3';
+function setE(x){EV=einfo[x]?x:'e3';const v=document.getElementById('vyear');v.classList.remove('e1','e2','e3');v.classList.add(EV);document.querySelectorAll('[data-e]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===EV));showInfo();}
+document.querySelectorAll('[data-e]').forEach(b=>b.addEventListener('click',()=>setE(b.dataset.e)));
+let XV='x1';
+const xinfo={
+  x12:'<b>X1 + X2 mit rückgängig.</b> ✕ hinter der Zählung oder ins Leere tippen hebt alles auf. Danach steht 8 s lang „Auswahl aufgehoben · rückgängig“ in der Zeile; ein Tippen darauf (oder Strg+Z) holt alle Tage zurück. Strg+Z geht auch später noch, solange nichts Neues markiert wurde.',
+  x1:'<b>X1 ✕-Knopf.</b> Statt „aufheben“ steht ein ✕ hinter der Zählung, mit großer Trefffläche (42 px).',
+  x2:'<b>X2 Ins Leere tippen.</b> Ein Tippen irgendwo neben den Kalender hebt alles auf. Am schnellsten. Meine Empfehlung.',
+  x3:'<b>X3 Doppeltippen.</b> Zweimal schnell irgendwo tippen hebt alles auf.'
+};
+mainEl.addEventListener('click',e=>{if((XV!=='x2'&&XV!=='x12')||!SEL.size||noClick||view!=='year'||!e.target.isConnected)return;if(e.target.closest('#ygrid i[data-d],#ygrid u,.yn,#ytm'))return;clearSel();});
+mainEl.addEventListener('dblclick',e=>{if(XV==='x3'&&SEL.size&&view==='year'){e.preventDefault();clearSel();}});
+function setX(x){XV=xinfo[x]?x:'x1';document.querySelectorAll('[data-x]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.x===XV));showInfo();lineKey='';if(!hDay)setLine(timeSegs());}
+document.querySelectorAll('[data-x]').forEach(b=>b.addEventListener('click',()=>setX(b.dataset.x)));
+const qinfo={
+  q1:'<b>Q1 Kasten.</b> Gedrückt halten und ziehen: ein feiner blauer Kasten, alle Tage darin werden markiert. Meine Empfehlung, so wie du es beschrieben hast.',
+  q2:'<b>Q2 Von–bis.</b> Vom ersten Tag zum Tag unter dem Finger wird alles dazwischen markiert, auch über Monatsgrenzen.',
+  q3:'<b>Q3 Stift.</b> Nur die Tage, über die man fährt, werden markiert, wie mit einem Stift.'
+};
+function setQ(x){QV=qinfo[x]?x:'q1';document.querySelectorAll('[data-q]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===QV));showInfo();}
+document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>setQ(b.dataset.q)));
+function showInfo(){if(!document.getElementById('info'))return;document.getElementById('info').innerHTML=linfo[LV]+'<br><b>Q1 Kasten</b> (gewählt): gedrückt halten und ziehen, am Handy erst ⅓ s halten. Beginnt man auf einem markierten Tag, wird aufgehoben. Beim Ziehen erscheinen keine Zahlen.<br>'+(typeof cinfo!=='undefined'?cinfo[CV]:'')+'<br>'+xinfo[XV]+' Esc hebt immer auf.<br>'+einfo[EV]+'<br>'+(typeof oinfo!=='undefined'?oinfo[OV]:'')+' Die Vorschau zeigt die Bewegung auch bei ausgeschalteten Animationseffekten; die fertige Seite beachtet deine Windows-Einstellung.<br><b>Speichern.</b> Markierte Tage stehen in einem Cookie (1 Jahr gültig) und sind nach dem Neuladen wieder da.';}
+const linfo={
+  l1:'<b>L1 Blättern.</b> Pfeile neben der Jahreszahl (oder ← →) zeigen das vorige oder nächste Jahr. Ist ein anderes Jahr offen, steht „zurück zu heute“ in der Zeile. Meine Empfehlung: ruhig, ein Jahr auf einen Blick.',
+  l2:'<b>L2 Fortlaufend.</b> Immer 12 Monate ab dem aktuellen Monat, also über den Jahreswechsel. Pfeile (oder ← →) schieben um einen Monat.',
+  l3:'<b>L3 Weiterscrollen.</b> Unter dem Jahr folgt das nächste Jahr mit eigener Überschrift; geladen sind immer das laufende und die drei kommenden Jahre (bis '+(Y0+3)+').'
+};
+function setL(x){LV=linfo[x]?x:'l1';OFF=0;NY=4;document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===LV));
+  showInfo();
+  renderYear();mainEl.scrollTop=0;lineKey='';setLine(timeSegs());}
+document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>setL(b.dataset.l)));
+loadSel();size();render();yv='y1';setC('c1');document.body.classList.add('o1');setL('l3');setQ('q1');setX('x12');setE('e2');setO('o1');setView(location.hash.slice(1));start();
 setInterval(()=>{render();if(view==='year'){if(!document.querySelector('#ygrid s[style*="opacity: 1"]')&&!document.querySelector('#ygrid s')?.getAnimations().length)renderYear();if(!hDay){lineKey='';setLine(timeSegs());}}if(reduce)start();},30000);
 }
 </script>
