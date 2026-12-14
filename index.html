@@ -86,8 +86,20 @@ main{overflow:auto}
 .n2 i.mz s{background:none;opacity:.65;text-shadow:0 0 2px #000,0 0 4px #000,0 0 8px #000}
 .n3 i.mz s{opacity:.28}
 
+.mg i.we s{color:rgb(190,178,255)}.mg i.ho s{color:rgb(160,215,182)}
 .n4 i.mz s{background:none;opacity:1;color:#0b1122;font-weight:400;width:var(--c);height:var(--c)}
 .n4 i.mz.f s{color:var(--dim)}.n4 i.mz.t s{color:#fff}
+/* Markieren und zählen (S1 Rahmen, Zahl geprägt wie N4) */
+.mg u{cursor:pointer;border-radius:2px}
+.mg u:hover{color:var(--hov);background:rgba(143,182,255,.12)}
+.mg u:focus-visible{outline:2px solid var(--hov);outline-offset:1px}
+#ygrid i[data-d]{cursor:pointer}
+.clr{cursor:pointer;color:var(--dim);text-decoration:underline;text-underline-offset:4px}
+.clr:hover{color:var(--hov)}
+.cnt{color:var(--ink)}
+.yc i.sel{box-shadow:0 0 0 2px #8fb6ff,0 0 6px rgba(0,0,0,.9)!important;z-index:1}
+.n4 i.sel s{background:none;opacity:1;color:#0b1122;font-weight:400;width:var(--c);height:var(--c)}
+.n4 i.sel.f s{color:var(--dim)}.n4 i.sel.t s{color:#fff}
 main{padding-bottom:72px}
 </style>
 </head>
@@ -109,6 +121,7 @@ main{padding-bottom:72px}
 <div id="swbox" role="group" aria-label="Ansicht"><button data-go="heute">Heute</button><span>·</span><button data-go="jahr">Jahr</button></div>
 <script>
 {
+const SEL=new Set(),ROWS=new Map();let wkMode='all';
 /* Stiller Himmel nach Tageszeit (ohne Animation) */
 const cv=document.getElementById('sky'),cx=cv.getContext('2d');
 let W=0,H=0,R=0,stars=[],raf=0;
@@ -235,7 +248,7 @@ function setLine(segs){
   const o=tmEl.animate([{opacity:1},{opacity:0}],{duration:100,easing:'ease-out',fill:'forwards'});anims.push(o);
   o.onfinish=()=>{tmEl.innerHTML=segsHTML(segs);anims.push(tmEl.animate([{opacity:0},{opacity:1}],{duration:150,easing:'ease-in'}));o.cancel();};
 }
-function timeSegs(){const n=new Date();return[[n.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' · KW '+kw(n),'']];}
+function timeSegs(){if(typeof view!=='undefined'&&view==='year'&&SEL.size)return countSegs();const n=new Date();return[[n.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' · KW '+kw(n),'']];}
 function clearHover(){
   hDay=0;document.querySelectorAll('.d.hv').forEach(d=>d.classList.remove('hv'));
   setLine(timeSegs());
@@ -265,19 +278,19 @@ const WD=['M','D','M','D','F','S','S'];
 function yearHTML(){
   const n=new Date(),y=n.getFullYear(),H=holidays(y),today=+new Date(y,n.getMonth(),n.getDate());
   const sq=d=>{const t=+d<today?'p':+d===today?'t':'f',w=d.getDay(),ho=H.get(d.getMonth()+'-'+d.getDate());
-    return `<i class="${t}${ho?' ho':(w===0||w===6)?' we':''}" data-d="${d.getMonth()}-${d.getDate()}">${yv==='y2'?d.getDate():''}</i>`;};
+    const k=d.getMonth()+'-'+d.getDate();return `<i class="${t}${ho?' ho':(w===0||w===6)?' we':''}${SEL.has(k)?' sel':''}" data-d="${k}">${yv==='y2'?d.getDate():mv==='m3'?'<s>'+d.getDate()+'</s>':''}</i>`;};
   const g=document.getElementById('ygrid');g.className='yc j3 '+yv+' '+mv+' '+nv;
   return MS.map((nm,m)=>{const lead=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate();
     const cur=m===n.getMonth()?' cur':'';
     if(yv==='y0')return `<div class="mm"><span class="ml${cur}">${nm}</span>${'<i class="e"></i>'.repeat(lead)}${Array.from({length:dim},(_,i)=>sq(new Date(y,m,i+1))).join('')}</div>`;
     let h=`<div class="mg"><span class="ml${cur}">${nm}</span><b></b>${mv==='m2'?'<b></b>':''}${WD.map(x=>`<b>${x}</b>`).join('')}`;
     let d=1-lead;
-    while(d<=dim){h+=`<u>${kw(new Date(y,m,Math.max(1,d)))}</u>`;
+    while(d<=dim){h+=`<u role="button" tabindex="0" title="Woche markieren">${kw(new Date(y,m,Math.max(1,d)))}</u>`;
       if(mv==='m2')h+=d>=1?`<em>${d}</em>`:'<em></em>';
       for(let k=0;k<7;k++,d++){if(d<1||d>dim){h+='<i class="e"></i>';continue;}
         let c=sq(new Date(y,m,d));
         if(k===0&&mv==='m1')c=c.replace('<i class="','<i class="mz ').replace('></i>',`>${d}</i>`);
-        if(k===0&&mv==='m3')c=c.replace('<i class="','<i class="mz ').replace('></i>',`><s>${d}</s></i>`);
+        if(k===0&&mv==='m3')c=c.replace('<i class="','<i class="mz ');
         h+=c;}}
     return h+'</div>';}).join('');
 }
@@ -295,7 +308,7 @@ function showNum(t){
 function fadeNum(t){
   const n=t.querySelector('s');if(!n)return;delete t.dataset.hold;
   const o={delay:reduce?ZH+ZF/2:ZH,duration:reduce?1:ZF,easing:'ease-in-out',fill:'forwards'};
-  const g=t.classList.contains('mz')?({n1:.5,n2:.65,n3:.28,n4:1})[nv]:0;const a=n.animate([{opacity:1},{opacity:g}],o);
+  const g=(t.classList.contains('mz')||t.classList.contains('sel'))?({n1:.5,n2:.65,n3:.28,n4:1})[nv]:0;const a=n.animate([{opacity:1},{opacity:g}],o);
   a.onfinish=()=>{if(t.dataset.hold)return;n.getAnimations().forEach(x=>x.cancel());n.style.opacity='';};
 }
 let lastT=null;
@@ -320,6 +333,40 @@ function setView(v){
 swb.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;history.replaceState(null,'',b.dataset.go==='jahr'?'#jahr':location.pathname+location.search);setView(b.dataset.go);});
 addEventListener('hashchange',()=>setView(location.hash.slice(1)));
 ZH=3000;ZF=5000;let mv='m3',nv='n4';
+/* Markieren und zählen */
+const isWork=k=>{const [m,d]=k.split('-').map(Number),y=new Date().getFullYear(),w=new Date(y,m,d).getDay();return w>0&&w<6&&!holidays(y).get(k);};
+function countSegs(){const n=SEL.size,w=[...SEL].filter(isWork).length;
+  return[[`${n} ${n===1?'Tag':'Tage'} markiert`,'cnt'],[` · ${w} ${w===1?'Arbeitstag':'Arbeitstage'} · `,''],['aufheben','clr']];}
+function selChanged(){
+  yg.querySelectorAll('i[data-d]').forEach(i=>i.classList.toggle('sel',SEL.has(i.dataset.d)));
+  if(hDay<=0||!lastT){hDay=0;lineKey='';setLine(timeSegs());}
+}
+function rowCells(u){const out=[];let e=u.nextElementSibling;for(let k=0;k<7&&e;k++,e=e.nextElementSibling)if(e.matches('i[data-d]'))out.push(e.dataset.d);return out;}
+/* KW: Folge ganze Woche → nur Arbeitstage → aus; waren zuletzt nur Arbeitstage gewählt, beginnt die nächste Woche damit (Arbeitstage → ganze Woche → aus). */
+function cycleWeek(u){
+  const all=rowCells(u);if(!all.length)return;
+  const work=all.filter(isWork),key=all[0],same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+  const on=all.filter(k=>SEL.has(k)),setOf={all,work,none:[]};
+  let r=ROWS.get(key);
+  if(!(r&&same(on,setOf[r.seq[r.i]]))){
+    let seq=wkMode==='work'?['work','all','none']:['all','work','none'];
+    seq=seq.filter(x=>x!=='work'||(work.length&&work.length<all.length));
+    r={seq,i:-1};
+  }
+  r.i++;const st=r.seq[r.i];
+  all.forEach(k=>SEL.delete(k));setOf[st].forEach(k=>SEL.add(k));
+  if(st==='none')ROWS.delete(key);else{ROWS.set(key,r);if(work.length&&work.length<all.length)wkMode=st;}
+  selChanged();
+}
+function clearSel(){SEL.clear();ROWS.clear();wkMode='all';selChanged();}
+yg.addEventListener('click',e=>{
+  const u=e.target.closest('u');if(u){cycleWeek(u);return;}
+  const t=e.target.closest('i[data-d]');if(!t)return;
+  const k=t.dataset.d;SEL.has(k)?SEL.delete(k):SEL.add(k);lastT=null;selChanged();
+});
+yg.addEventListener('keydown',e=>{const u=e.target.closest('u');if(u&&(e.key==='Enter'||e.key===' ')){e.preventDefault();cycleWeek(u);}});
+document.getElementById('ytm').addEventListener('click',e=>{if(e.target.closest('.clr'))clearSel();});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&SEL.size)clearSel();});
 size();render();yv='y1';setView(location.hash.slice(1));start();
 setInterval(()=>{render();if(view==='year'){if(!document.querySelector('#ygrid s[style*="opacity: 1"]')&&!document.querySelector('#ygrid s')?.getAnimations().length)renderYear();if(!hDay){lineKey='';setLine(timeSegs());}}if(reduce)start();},30000);
 }
