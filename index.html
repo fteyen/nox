@@ -235,9 +235,18 @@ body.sx.hb1 .yc i[data-d].f:not(.sel):not(.hv){box-shadow:0 0 0 2px rgba(255,255
 body.sx.hb1 .yc i[data-d].f.we:not(.sel):not(.hv){box-shadow:0 0 0 2px rgba(255,255,255,0),inset 0 0 0 1px var(--weR),0 0 6px rgba(0,0,0,.9)!important}
 body.sx.hb1 .yc i[data-d].f.ho:not(.sel):not(.hv){box-shadow:0 0 0 2px rgba(255,255,255,0),inset 0 0 0 1px var(--hoR),0 0 6px rgba(0,0,0,.9)!important}
 @media (prefers-reduced-motion:reduce){.hb1 .yc i[data-d],.hb1 .yc i[data-d].sel,.hb1 .yc i[data-d].hv,.hb1 .mg i[data-d] s,.hb1 .mg i[data-d].hv s{transition:none!important}}
+
+/* Heute wie Jahr */
+.gr .dots{row-gap:24px!important;column-gap:4px!important;padding-top:24px!important;max-width:min(94vw,1240px)}
+.gr .d{width:17px;height:17px;border-radius:2px}
+.gr .d.mo::before,.gr.hzd .d.hv::before{font-size:13px;bottom:calc(50% + var(--hh) + 4px)}
+.g1{--hh:8.5px}
+.g1 .d.t{width:17px;height:17px;border-radius:2px}
+.g2{--hh:10.5px}
+.g2 .d.t{width:21px;height:21px;border-radius:3px}
 </style>
 </head>
-<body class="st3 sx hzd hzy hb1">
+<body class="gr g1 st3 sx hzd hzy hb1">
 <canvas id="sky" aria-hidden="true"></canvas>
 <main>
 
