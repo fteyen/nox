@@ -296,9 +296,25 @@ body.sx.mk3.ru2 .yc i[data-d].sel{box-shadow:inset 0 0 0 2px rgba(255,255,255,.4
 body.sx.mk3.ru2 .yc i[data-d].sel.f{box-shadow:inset 0 0 0 2px rgba(255,255,255,.4),inset 0 0 0 1px var(--next),0 0 6px rgba(0,0,0,.9)!important}
 body.sx.mk3.ru3 .yc i[data-d].sel{box-shadow:inset 0 0 0 1px rgba(143,182,255,.85),0 0 6px rgba(0,0,0,.9)!important}
 body.sx.mk3.ru3 .yc i[data-d].sel.f{box-shadow:inset 0 0 0 1px rgba(143,182,255,.85),inset 0 0 0 1px var(--next),0 0 6px rgba(0,0,0,.9)!important}
+
+/* Schulferien gelb */
+body{--sf:rgba(235,195,85,.8);--sfF:rgba(235,195,85,.22)}
+/* SF1 Strich unter dem Quadrat */
+.sf1 .yc i.sf::after,.sf1 .dots .d.sf::after{content:'';position:absolute;left:0;right:0;bottom:-3px;height:2px;background:var(--sf);border-radius:1px;pointer-events:none}
+.sf1 .yc i.sf+i.sf::after,.sf1 .dots .d.sf+.d.sf::after{left:-4px}
+/* SF2 gelbe Fläche an Werktagen in den Ferien */
+body.sx.sf2 .yc i.sf.p:not(.we):not(.ho),body.sx.sf2 .dots .d.sf.p:not(.we):not(.ho){background:var(--sf)!important}
+body.sx.sf2 .yc i.sf.f:not(.we):not(.ho),body.sx.sf2 .dots .d.sf.f:not(.we):not(.ho){background:var(--sfF)!important}
+body.sx.sf2 .n4 .mg i.sf.f:not(.we):not(.ho):not(.sel) s{color:rgb(245,215,130)!important}
+/* SF3 Punkt oben rechts */
+.sf3 .yc i.sf::after,.sf3 .dots .d.sf::after{content:'';position:absolute;top:-2px;right:-2px;width:5px;height:5px;border-radius:50%;background:rgb(240,200,90);box-shadow:0 0 0 1px #0a1020;pointer-events:none;z-index:2}
+
+/* Ferienname */
+.fer{color:rgb(245,215,130)}
+.fb3 .yc i.sfh,.fb3 .dots .d.sfh{filter:brightness(1.45) saturate(1.15)}
 </style>
 </head>
-<body class="ru1 mk3 mk3b gr g1 st3 sx hzd hzy hb1">
+<body class="fb3 sf2 ru1 mk3 mk3b gr g1 st3 sx hzd hzy hb1">
 <canvas id="sky" aria-hidden="true"></canvas>
 <main>
 
@@ -317,6 +333,14 @@ body.sx.mk3.ru3 .yc i[data-d].sel.f{box-shadow:inset 0 0 0 1px rgba(143,182,255,
 </main>
 <div id="swbox" role="group" aria-label="Ansicht"><button data-go="heute">Heute</button><span>·</span><button data-go="jahr">Jahr</button></div>
 <script>
+// Schulferien NRW (Ferienordnung NRW, BASS 12-65 Nr. 1, bis 2029/30): Name, erster, letzter Ferientag
+const SFR=[['Weihnachtsferien','2025-12-22','2026-01-06'],['Osterferien','2026-03-30','2026-04-11'],['Pfingstferien','2026-05-26','2026-05-26'],['Sommerferien','2026-07-20','2026-09-01'],['Herbstferien','2026-10-17','2026-10-31'],['Weihnachtsferien','2026-12-23','2027-01-06'],['Osterferien','2027-03-22','2027-04-03'],['Pfingstferien','2027-05-18','2027-05-18'],['Sommerferien','2027-07-19','2027-08-31'],['Herbstferien','2027-10-23','2027-11-06'],['Weihnachtsferien','2027-12-24','2028-01-08'],['Osterferien','2028-04-10','2028-04-22'],['Sommerferien','2028-07-10','2028-08-22'],['Herbstferien','2028-10-23','2028-11-04'],['Weihnachtsferien','2028-12-21','2029-01-05'],['Osterferien','2029-03-26','2029-04-07'],['Pfingstferien','2029-05-22','2029-05-22'],['Sommerferien','2029-07-02','2029-08-14'],['Herbstferien','2029-10-15','2029-10-27'],['Weihnachtsferien','2029-12-20','2030-01-04']];
+const SFL=SFR.map(([n,a,b])=>{const p=s=>{const[y,m,d]=s.split('-').map(Number);return +new Date(y,m-1,d);};return[p(a),p(b),n];});
+
+function FB(segs,y,m,d){const t=+new Date(y,m,d),r=SFL.find(r=>t>=r[0]&&t<=r[1]);if(!r)return;let s=r[2];
+  if(document.body.classList.contains('fb2')){const n=Math.round((r[1]-r[0])/864e5)+1,k=Math.round((t-r[0])/864e5)+1;s+=` · Tag ${k} von ${n}`;}
+  segs.push([' · ',''],[s,'fer']);}
+const SF=(y,m,d)=>{const t=+new Date(y,m,d);for(const r of SFL)if(t>=r[0]&&t<=r[1])return r[2];return "";};
 {
 const SEL=new Set(),ROWS=new Map();let wkMode='all';
 /* Stiller Himmel nach Tageszeit (ohne Animation) */
@@ -410,7 +434,7 @@ function render(){
   let dots='';
   for(let i=1;i<=dim;i++){
     const wdn=new Date(y,m,i).getDay(),we=wdn===0||wdn===6,ho=H.get(m+'-'+i);
-    const cls=(i<day?'p':i===day?'t':'f')+(ho?' ho':we?' we':'');
+    const cls=(i<day?'p':i===day?'t':'f')+(ho?' ho':we?' we':'')+(SF(y,m,i)?' sf':'');
     dots+=`<i class="d ${cls}${wdn===1?' mo':''}"></i>`;
   }
   const el=document.getElementById('dots');
@@ -457,7 +481,7 @@ function hover(e){
   ds.forEach((d,k)=>d.classList.toggle('hv',k===i-1));
   const L=label(i),segs=[[L.short,'']];
   if(L.ho)segs.push([' · ',''],[L.ho,'hol']);else if(L.we)segs.push([' · ',''],['Wochenende','wee']);
-  setLine(segs);
+  FB(segs,hy,hm,i);setLine(segs);
 }
 const dotsEl=document.getElementById('dots');
 dotsEl.addEventListener('pointermove',hover);
@@ -480,7 +504,7 @@ function monthList(){const n=new Date();
 function yearHTML(){
   const n=new Date(),today=+new Date(n.getFullYear(),n.getMonth(),n.getDate()),HC={};
   const sq=d=>{const y=d.getFullYear(),H=HC[y]||(HC[y]=holidays(y)),t=+d<today?'p':+d===today?'t':'f',w=d.getDay(),ho=H.get(d.getMonth()+'-'+d.getDate());
-    const k=y+'-'+d.getMonth()+'-'+d.getDate();return `<i class="${t}${ho?' ho':(w===0||w===6)?' we':''}${SEL.has(k)?' sel':''}" data-d="${k}"><s>${d.getDate()}</s></i>`;};
+    const k=y+'-'+d.getMonth()+'-'+d.getDate();return `<i class="${t}${ho?' ho':(w===0||w===6)?' we':''}${SF(y,d.getMonth(),d.getDate())?' sf':''}${SEL.has(k)?' sel':''}" data-d="${k}"><s>${d.getDate()}</s></i>`;};
   const g=document.getElementById('ygrid');g.className='yc j3 '+yv+' '+mv+' '+nv+' '+LV;
   return monthList().map(([y,m],idx)=>{const lead=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate();
     const cur=(m===n.getMonth()&&y===n.getFullYear())?' cur':'';
@@ -528,7 +552,7 @@ const ydayEl=document.getElementById('yday');
 yg.addEventListener('pointerleave',()=>{ydayEl.innerHTML='';if(lastT){fadeNum(lastT);lastT=null;}yg.querySelectorAll('.hv').forEach(x=>x.classList.remove('hv'));clearHover();});
 function label2(m,d,y){const dt=new Date(y,m,d),ho=holidays(y).get(m+'-'+d),we=dt.getDay()%6===0;
   const segs=[[`${dt.toLocaleDateString('de-DE',{weekday:'short'}).replace('.','')}, ${d}. ${MON[m]}${y!==new Date().getFullYear()?' '+y:''}`,'']];
-  if(ho)segs.push([' · ',''],[ho,'hol']);else if(we)segs.push([' · ',''],['Wochenende','wee']);return segs;}
+  if(ho)segs.push([' · ',''],[ho,'hol']);else if(we)segs.push([' · ',''],['Wochenende','wee']);FB(segs,y,m,d);return segs;}
 const swb=document.getElementById('swbox');
 function setView(v){
   view=v==='jahr'?'year':'day';
@@ -715,6 +739,19 @@ function setL(x){LV=linfo[x]?x:'l1';OFF=0;NY=4;document.querySelectorAll('[data-
 document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>setL(b.dataset.l)));
 loadSel();size();render();yv='y1';setC('c1');document.body.classList.add('o1');setL('l3');setQ('q1');setX('x12');setE('e2');setO('o1');setI('i1');setSE('se1');setView(location.hash.slice(1));start();
 setInterval(()=>{render();if(view==='year'){if(!document.querySelector('#ygrid s[style*="opacity: 1"]')&&!document.querySelector('#ygrid s')?.getAnimations().length)renderYear();if(!hDay){lineKey='';setLine(timeSegs());}}if(reduce)start();},30000);
+(()=>{let last='';
+function run(){const on=document.body.classList.contains('fb3');let key='',r=null;
+  if(on){const yv=document.querySelector('#ygrid i.hv[data-d]'),dv=document.querySelector('#dots .d.hv');let t=null;
+    if(yv){const[y,m,d]=yv.dataset.d.split('-').map(Number);t=+new Date(y,m,d);}
+    else if(dv){const i=[...dv.parentNode.children].indexOf(dv)+1;t=+new Date(hy,hm,i);}
+    if(t!==null){r=SFL.find(r=>t>=r[0]&&t<=r[1])||null;if(r)key=r[0]+'';}}
+  if(key===last)return;last=key;
+  document.querySelectorAll('.sfh').forEach(e=>e.classList.remove('sfh'));if(!r)return;
+  document.querySelectorAll('#ygrid i[data-d]').forEach(e=>{const[y,m,d]=e.dataset.d.split('-').map(Number),t=+new Date(y,m,d);if(t>=r[0]&&t<=r[1])e.classList.add('sfh');});
+  const ds=document.querySelectorAll('#dots .d');ds.forEach((e,k)=>{const t=+new Date(hy,hm,k+1);if(t>=r[0]&&t<=r[1])e.classList.add('sfh');});}
+const mo=new MutationObserver(run);
+const go=()=>mo.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+setTimeout(go,0);})();
 }
 </script>
 </body>
