@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Startseite</title>
+<meta name="claude:search" content="Dunkle, minimale Startseite mit Sternenhimmel, dessen Farbe sich nach der Tageszeit richtet, und einem kleinen Mond mit echter Mondphase. In der Mitte stehen Wochentag, Datum und Uhrzeit in Monospace-Schrift, darunter eine Reihe kleiner Quadrate für den Monat, nach Wochen gruppiert mit farbigen Wochenenden und Feiertagen. Beim Darüberfahren zeigt die Zeile den Tag an.">
+<link rel="preload" href="fonts/ibm-plex-mono-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:300;font-display:swap;src:url(fonts/ibm-plex-mono-latin-300-normal.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2')}
+:root{color-scheme:dark;--ink:#e6ebf5;--dim:#8a94ab;--line:#6b7a9e;--hov:#8fb6ff;--fill:#4a5a80;--now:#6f8cff;--past:rgba(220,228,245,.32);--next:rgba(220,228,245,.38);--mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#05070d;color:var(--ink);font:16px/1.4 var(--mono);overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+main{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+.wd{font-size:clamp(18px,2.6vw,22px);font-weight:300;color:var(--dim)}
+h1{font-size:clamp(30px,5.4vw,48px);font-weight:300;line-height:1.05;letter-spacing:-.01em;margin:6px 0 22px}
+.dots{display:flex;gap:7px;justify-content:center;align-items:center;flex-wrap:wrap;row-gap:10px;max-width:94vw;margin-inline:auto!important}
+.d{flex:none}
+.d.mo:not(:first-child){margin-left:7px}
+.d{width:9px;height:9px;border-radius:2px}
+.d.p{background:var(--past)}
+.d.t{background:var(--now)}
+.d.f{box-shadow:inset 0 0 0 1px var(--next)}
+.tm{font-size:15px;color:var(--dim);margin-top:18px}
+main>div{text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.85),0 0 28px rgba(0,0,0,.7)}
+.d{box-shadow:0 0 6px rgba(0,0,0,.9)}
+.d.f{box-shadow:inset 0 0 0 1px var(--next),0 0 6px rgba(0,0,0,.9)}
+/* P1 Farbe */
+.p1 .d.we.p{background:rgba(170,150,255,.55)}.p1 .d.we.f{box-shadow:inset 0 0 0 1px rgba(170,150,255,.6)}
+.p1 .d.ho.p{background:rgba(150,200,170,.7)}.p1 .d.ho.f{box-shadow:inset 0 0 0 1px rgba(150,200,170,.75)}
+.dots{position:relative;padding:8px 0;margin:-8px 0;cursor:default}
+.d.hv{filter:brightness(1.6) saturate(1.1)}
+.d.f.hv{box-shadow:inset 0 0 0 1px var(--hov)}
+#tm{display:block;min-height:1.4em}
+.hol{color:rgb(150,200,170)}.wee{color:rgb(170,150,255)}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+  <div>
+    <div class="wd" id="wd"></div>
+    <h1 id="dt"></h1>
+    <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="tm" id="tm"></div>
+  </div>
+</main>
+<script>
+{
+/* Stiller Himmel nach Tageszeit (ohne Animation) */
+const cv=document.getElementById('sky'),cx=cv.getContext('2d');
+let W=0,H=0,R=0,stars=[],raf=0;
+const mq=matchMedia('(prefers-reduced-motion: reduce)');let reduce=mq.matches;const t0=performance.now();
+/* fester Zufall: gleiche Sterne bei jedem Besuch */
+let seed=20261214;const rnd=(a,b)=>{seed=(seed*1664525+1013904223)>>>0;return a+seed/4294967296*(b-a);};
+const tints=['#ffffff','#e8eeff','#dfe8ff','#fff4e6','#f2f5ff'];
+function make(){
+  seed=20261214;const n=Math.round(W*H/2600);R=Math.hypot(W,H);
+  stars=Array.from({length:n},()=>{
+    const l=rnd(0,1)<.7?0:rnd(0,1)<.75?1:2;
+    return{a:rnd(0,6.2832),d:Math.sqrt(rnd(0,1))*R*1.1,r:[.5,.8,1.25][l]*rnd(.8,1.2),b:[.45,.7,.95][l]*rnd(.7,1),c:tints[Math.floor(rnd(0,5))]};
+  });
+}
+function size(){
+  const dpr=Math.min(devicePixelRatio||1,2);
+  W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);make();
+}
+/* Farbstufen über den Tag: [Stunde, oben, unten, Sternhelligkeit] – alles bleibt dunkel */
+const KEY=[[0,'#04060c','#0a1020',1],[5,'#05070e','#0c1124',1],[6.5,'#090c1d','#2a1d38',.7],[8,'#0a1324','#172741',.45],
+ [12,'#0b162c','#1a2c4a',.35],[16.5,'#0a1324','#192642',.45],[18.5,'#090b1c','#2d1d33',.7],[20.5,'#05070e','#0c1226',.95],[24,'#04060c','#0a1020',1]];
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(p,q,k)=>'rgb('+hex(p).map((x,i)=>Math.round(x+(hex(q)[i]-x)*k)).join(',')+')';
+function sky(h){
+  let i=0;while(KEY[i+1][0]<h)i++;
+  const A=KEY[i],B=KEY[i+1],k=(h-A[0])/(B[0]-A[0]);
+  return[mix(A[1],B[1],k),mix(A[2],B[2],k),A[3]+(B[3]-A[3])*k];
+}
+function hours(){const n=new Date();return n.getHours()+n.getMinutes()/60;}
+function moonPhase(){ // 0 Neumond, .5 Vollmond
+  const ref=Date.UTC(2000,0,6,18,14),syn=29.530588853*864e5;
+  return(((Date.now()-ref)%syn)+syn)%syn/syn;
+}
+function drawMoon(h,ph){
+  const transit=(12+ph*24)%24;
+  let dh=h-transit;if(dh>12)dh-=24;if(dh<-12)dh+=24;
+  const alt=Math.cos(dh/24*6.2832*1.0);
+  if(alt<=0.02)return false;
+  const mx=W*(.5+Math.sin(dh/12*Math.PI)*.42),my=H*(.62-alt*.5),r=Math.max(10,Math.min(W,H)*.018);
+  // Schein ganz schwach, dann dunkle Scheibe + beleuchteter Teil
+  cx.globalAlpha=1;
+  const lit='rgba(226,232,245,.85)',dark='rgba(20,26,44,.9)';
+  cx.fillStyle=dark;cx.beginPath();cx.arc(mx,my,r,0,6.2832);cx.fill();
+  const k=Math.cos(ph*6.2832); // 1 neu, -1 voll
+  const right=ph<.5; // zunehmend: rechts hell
+  cx.fillStyle=lit;cx.beginPath();
+  cx.arc(mx,my,r,-Math.PI/2,Math.PI/2,!right);
+  cx.ellipse(mx,my,Math.abs(k)*r,r,0,Math.PI/2,-Math.PI/2,(k>0)?right:!right);
+  cx.fill();
+  return true;
+}
+let SK=null,SKh=-1;
+function draw(now){
+  const h=hours();
+  if(h!==SKh){SK=sky(h);SKh=h;}
+  const [top,bot,sk]=SK,rot=reduce?0:((now||performance.now())-t0)/1000*.006;
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,top);g.addColorStop(1,bot);
+  cx.globalAlpha=1;cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  const px=W*.85,py=H*.1;
+  for(const s of stars){
+    const x=px+Math.cos(s.a+rot)*s.d,y=py+Math.sin(s.a+rot)*s.d;
+    if(x<-2||y<-2||x>W+2||y>H+2)continue;
+    cx.globalAlpha=s.b*sk;cx.fillStyle=s.c;cx.beginPath();cx.arc(x,y,s.r,0,6.2832);cx.fill();
+  }
+  drawMoon(h,moonPhase());
+  cx.globalAlpha=1;
+  if(!reduce)raf=requestAnimationFrame(draw);
+}
+function start(){cancelAnimationFrame(raf);raf=requestAnimationFrame(draw);}
+
+/* Datum D2 */
+const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+function kw(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7)+3);const f=new Date(x.getFullYear(),0,4);return 1+Math.round(((x-f)/864e5-3+((f.getDay()+6)%7))/7);}
+/* Feiertage NRW */
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da);}
+function holidays(y){
+  const E=easter(y),o=n=>{const d=new Date(E);d.setDate(d.getDate()+n);return d;};
+  const L=[[new Date(y,0,1),'Neujahr'],[o(-2),'Karfreitag'],[o(1),'Ostermontag'],[new Date(y,4,1),'Tag der Arbeit'],[o(39),'Christi Himmelfahrt'],[o(50),'Pfingstmontag'],[o(60),'Fronleichnam'],[new Date(y,9,3),'Tag der Deutschen Einheit'],[new Date(y,10,1),'Allerheiligen'],[new Date(y,11,25),'1. Weihnachtstag'],[new Date(y,11,26),'2. Weihnachtstag']];
+  const M=new Map();for(const [d,n] of L)M.set(d.getMonth()+'-'+d.getDate(),n);return M;
+}
+let hy=0,hm=0,hDay=0,Hm=null;
+function render(){
+  const n=new Date();let y=n.getFullYear(),m=n.getMonth(),day=n.getDate();
+  document.getElementById('wd').textContent=n.toLocaleDateString('de-DE',{weekday:'long'});
+  document.getElementById('dt').textContent=`${day}. ${MON[m]} ${y}`;
+  if(!hDay)setLine(timeSegs());
+  const dim=new Date(y,m+1,0).getDate(),H=holidays(y);hy=y;hm=m;Hm=H;
+  let dots='';
+  for(let i=1;i<=dim;i++){
+    const wdn=new Date(y,m,i).getDay(),we=wdn===0||wdn===6,ho=H.get(m+'-'+i);
+    const cls=(i<day?'p':i===day?'t':'f')+(ho?' ho':we?' we':'');
+    dots+=`<i class="d ${cls}${wdn===1?' mo':''}"></i>`;
+  }
+  const el=document.getElementById('dots');
+  el.className='dots p1';
+  el.innerHTML=dots;
+    if(hDay){const d=el.querySelectorAll('.d')[hDay-1];if(d)d.classList.add('hv');}
+}
+function label(i){
+  const d=new Date(hy,hm,i),wd=d.toLocaleDateString('de-DE',{weekday:'short'}).replace('.',''),ho=Hm.get(hm+'-'+i),we=d.getDay()%6===0;
+  return{short:`${wd}, ${i}. ${MON[hm]}`,ho,we};
+}
+/* Zeile setzen mit Übergang; segs = [[text, klasse]] */
+const tmEl=document.getElementById('tm');let lineKey='',typeT=0,anims=[];
+function segsHTML(segs){return segs.map(([t,c])=>c?`<span class="${c}">${t}</span>`:t).join('');}
+function setLine(segs){
+  const key=segs.map(x=>x[0]).join('');if(key===lineKey)return;lineKey=key;
+  clearTimeout(typeT);anims.forEach(a=>a.cancel());anims=[];tmEl.style.opacity='';tmEl.style.transform='';
+  if(reduce){tmEl.innerHTML=segsHTML(segs);return;}
+  const o=tmEl.animate([{opacity:1},{opacity:0}],{duration:100,easing:'ease-out',fill:'forwards'});anims.push(o);
+  o.onfinish=()=>{tmEl.innerHTML=segsHTML(segs);anims.push(tmEl.animate([{opacity:0},{opacity:1}],{duration:150,easing:'ease-in'}));o.cancel();};
+}
+function timeSegs(){const n=new Date();return[[n.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' · KW '+kw(n),'']];}
+function clearHover(){
+  hDay=0;document.querySelectorAll('.d.hv').forEach(d=>d.classList.remove('hv'));
+  setLine(timeSegs());
+}
+function hover(e){
+  const el=document.getElementById('dots'),ds=[...el.querySelectorAll('.d')];if(!ds.length)return;
+  let i=1,best=1e9;ds.forEach((d,k)=>{const r=d.getBoundingClientRect(),dx=Math.abs(e.clientX-(r.left+r.width/2))+Math.abs(e.clientY-(r.top+r.height/2));if(dx<best){best=dx;i=k+1;}});
+  if(i===hDay)return;hDay=i;
+  ds.forEach((d,k)=>d.classList.toggle('hv',k===i-1));
+  const L=label(i),segs=[[L.short,'']];
+  if(L.ho)segs.push([' · ',''],[L.ho,'hol']);else if(L.we)segs.push([' · ',''],['Wochenende','wee']);
+  setLine(segs);
+}
+const dotsEl=document.getElementById('dots');
+dotsEl.addEventListener('pointermove',hover);
+dotsEl.addEventListener('pointerdown',hover);
+dotsEl.addEventListener('pointerleave',clearHover);
+
+mq.addEventListener('change',()=>{reduce=mq.matches;start();});
+addEventListener('resize',()=>{size();start();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else{render();start();}});
+size();render();start();
+setInterval(()=>{render();if(reduce)start();},30000);
+}
+</script>
+</body>
+</html>
