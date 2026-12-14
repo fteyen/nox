@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Heute</title>
 <meta name="claude:search" content="Dunkle, minimale Startseite mit Sternenhimmel, dessen Farbe sich nach der Tageszeit richtet, und einem kleinen Mond mit echter Mondphase. In der Mitte stehen Wochentag, Datum und Uhrzeit in Monospace-Schrift, darunter eine Reihe kleiner Quadrate für den Monat, nach Wochen gruppiert mit farbigen Wochenenden und Feiertagen. Beim Darüberfahren zeigt die Zeile den Tag an.">
+<link rel="icon" id="fav" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230a1020'/%3E%3Crect x='14' y='52' width='36' height='3' rx='1.5' fill='%236f8cff'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/ibm-plex-mono-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:300;font-display:swap;src:url(fonts/ibm-plex-mono-latin-300-normal.woff2) format('woff2')}
 @font-face{font-family:'IBM Plex Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2')}
@@ -136,6 +138,7 @@ function render(){
   document.getElementById('wd').textContent=n.toLocaleDateString('de-DE',{weekday:'long'});
   document.getElementById('dt').textContent=`${day}. ${MON[m]} ${y}`;
   if(!hDay)setLine(timeSegs());
+  favicon();
   const dim=new Date(y,m+1,0).getDate(),H=holidays(y);hy=y;hm=m;Hm=H;
   let dots='';
   for(let i=1;i<=dim;i++){
@@ -147,6 +150,19 @@ function render(){
   el.className='dots p1';
   el.innerHTML=dots;
     if(hDay){const d=el.querySelectorAll('.d')[hDay-1];if(d)d.classList.add('hv');}
+}
+/* Favicon F4: heutige Tageszahl */
+let favDay=0;
+function favicon(){
+  const d=new Date().getDate();if(d===favDay)return;
+  const draw=()=>{try{
+    const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+    g.fillStyle='#0a1020';g.beginPath();g.roundRect(0,0,64,64,12);g.fill();
+    g.fillStyle='#e6ebf5';g.font='400 34px "IBM Plex Mono", ui-monospace, monospace';g.textAlign='center';g.textBaseline='alphabetic';g.fillText(String(d),32,44);
+    g.fillStyle='#6f8cff';g.beginPath();g.roundRect(14,52,36,3,1.5);g.fill();
+    document.getElementById('fav').href=c.toDataURL('image/png');favDay=d;
+  }catch(e){}};
+  (document.fonts?document.fonts.load('400 34px "IBM Plex Mono"'):Promise.resolve()).then(draw,draw);
 }
 function label(i){
   const d=new Date(hy,hm,i),wd=d.toLocaleDateString('de-DE',{weekday:'short'}).replace('.',''),ho=Hm.get(hm+'-'+i),we=d.getDay()%6===0;
