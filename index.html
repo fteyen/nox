@@ -178,14 +178,49 @@ body.wait .nx2{opacity:0!important;pointer-events:none}
 .dots{column-gap:4px!important;counter-reset:day;padding-top:16px!important}
 .d.mo:not(:first-child){margin-left:0!important}
 .d{counter-increment:day;position:relative}
-.d.mo::before{content:counter(day);position:absolute;left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);font-size:10px;font-style:normal;line-height:1;color:var(--dim)}
+.d.mo::before{content:counter(day);position:absolute;left:50%;bottom:calc(50% + 8.5px);transform:translateX(-50%);font-size:10px;font-style:normal;line-height:1;color:var(--dim)}
 .d.t{width:13px;height:13px;border-radius:3px}
 .clr.x:hover{background:none;color:#ff8a8a;text-shadow:0 0 6px rgba(255,90,90,.85),0 0 14px rgba(255,60,60,.55)}
 .clr.undo:hover{color:#fff;text-decoration-color:#fff;text-shadow:0 0 6px rgba(255,255,255,.85),0 0 14px rgba(255,255,255,.5)}
 @media (prefers-reduced-motion:reduce){.ysep,.yend,.mg.nx,.ysep::before,.yend::before{transition:none!important}}
+/* ST3: einheitliche Farben und Tempi */
+/* Stilvorschläge: gemeinsame Regeln, Werte je Stil */
+body.st3{--ac:#6f8cff;--now:#6f8cff;--sel:#ffffff;--kw:#8fb6ff;--we:rgba(170,150,255,.7);--weR:rgba(170,150,255,.75);--weT:rgb(200,188,255);--ho:rgba(150,200,170,.8);--hoR:rgba(150,200,170,.85);--hoT:rgb(170,225,192);--band:rgba(255,255,255,.45);--slow:.3s;--fast:.1s;--xg:0 0 8px rgba(255,90,90,.9);--ug:0 0 8px rgba(255,255,255,.9)}
+body.sx .d.t,body.sx .yc i.t{background:var(--now)!important}
+body.sx .dots .d.we.p,body.sx .yc i.we.p{background:var(--we)!important}
+body.sx .dots .d.ho.p,body.sx .yc i.ho.p{background:var(--ho)!important}
+body.sx .dots .d.we.f,body.sx .yc i.we.f{box-shadow:inset 0 0 0 1px var(--weR),0 0 6px rgba(0,0,0,.9)!important}
+body.sx .dots .d.ho.f,body.sx .yc i.ho.f{box-shadow:inset 0 0 0 1px var(--hoR),0 0 6px rgba(0,0,0,.9)!important}
+body.sx .yc i.sel{box-shadow:0 0 0 2px var(--sel),0 0 6px rgba(0,0,0,.9)!important}
+body.sx .yc i.sel.f{box-shadow:0 0 0 2px var(--sel),inset 0 0 0 1px var(--next),0 0 6px rgba(0,0,0,.9)!important}
+body.sx .yc i.sel.we.f{box-shadow:0 0 0 2px var(--sel),inset 0 0 0 1px var(--weR),0 0 6px rgba(0,0,0,.9)!important}
+body.sx .yc i.sel.ho.f{box-shadow:0 0 0 2px var(--sel),inset 0 0 0 1px var(--hoR),0 0 6px rgba(0,0,0,.9)!important}
+body.sx .mg u{color:var(--kw)!important}
+body.sx .mg i.we s{color:var(--weT)!important}body.sx .mg i.ho s{color:var(--hoT)!important}
+body.sx .n4 i.sel s,body.sx .n4 i.mz s{color:#0b1122!important}body.sx .n4 i.f.sel s,body.sx .n4 i.f.mz s{color:var(--dim)!important}
+body.sx .hol{color:var(--hoT)!important}body.sx .wee{color:var(--weT)!important}
+body.sx #swbox button[aria-pressed=true]{text-decoration-color:var(--ac)!important}
+body.sx .yc .ml.cur{color:var(--ink)}
+body.sx #band{box-shadow:inset 0 0 0 1px var(--band)!important}
+body.sx .clr:hover{color:var(--ac)}
+body.sx .clr.x:hover{color:#ff8a8a!important;text-shadow:var(--xg)!important}
+body.sx .clr.undo:hover{color:#fff!important;text-decoration-color:#fff!important;text-shadow:var(--ug)!important}
+body.sx .mg u:hover{color:var(--ac)!important}
+body.sx .ysep,body.sx .mg.nx1,body.sx .mg.nx2,body.sx #yday{transition-duration:var(--slow)!important;transition-timing-function:ease-out!important}
+/* Heute: Zahl über dem Tag unter der Maus, wie bei Montagen */
+.hzd .d.hv::before{content:counter(day);position:absolute;left:50%;bottom:calc(50% + 8.5px);transform:translateX(-50%);font-size:10px;font-style:normal;line-height:1;color:var(--ink)}
+/* Jahr: Zahl beim Darüberfahren geprägt wie Montage */
+.hzy .mg i:not(.mz):not(.sel) s{background:none;width:var(--c);height:var(--c);color:#0b1122!important;font-weight:400}
+.hzy .mg i.f:not(.mz):not(.sel) s{color:var(--ink)!important}
+.hzy .mg i.f.we:not(.mz):not(.sel) s{color:var(--weT)!important}
+.hzy .mg i.f.ho:not(.mz):not(.sel) s{color:var(--hoT)!important}
+.hzy .mg i.t s{color:#fff!important}
+/* Montage und markierte Tage reagieren ebenfalls */
+.hzy .mg i.mz.hv s,.hzy .mg i.sel.hv s{color:#fff!important}
+.hzd .d.mo.hv::before{color:var(--ink)}
 </style>
 </head>
-<body>
+<body class="st3 sx hzd hzy">
 <canvas id="sky" aria-hidden="true"></canvas>
 <main>
 
@@ -330,7 +365,7 @@ function setLine(segs){
   clearTimeout(typeT);anims.forEach(a=>a.cancel());anims=[];tmEl.style.opacity='';tmEl.style.transform='';
   if(reduce){tmEl.innerHTML=segsHTML(segs);return;}
   const o=tmEl.animate([{opacity:1},{opacity:0}],{duration:100,easing:'ease-out',fill:'forwards'});anims.push(o);
-  o.onfinish=()=>{tmEl.innerHTML=segsHTML(segs);anims.push(tmEl.animate([{opacity:0},{opacity:1}],{duration:150,easing:'ease-in'}));o.cancel();};
+  o.onfinish=()=>{tmEl.innerHTML=segsHTML(segs);anims.push(tmEl.animate([{opacity:0},{opacity:1}],{duration:100,easing:'ease-in'}));o.cancel();};
 }
 function timeSegs(){if(typeof view!=='undefined'&&view==='year'&&SEL.size)return countSegs();if(typeof view!=='undefined'&&view==='year'&&typeof LAST!=='undefined'&&LAST&&Date.now()<undoTo)return[['Auswahl aufgehoben',''],[' · ',''],['rückgängig','clr undo']];const n=new Date(),r=[[n.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' · KW '+kw(n),'']];if(typeof view!=='undefined'&&view==='year'&&OFF)r.push([' · ',''],['zurück zu heute','clr home']);return r;}
 function clearHover(){
@@ -557,7 +592,7 @@ let SV='se1',seT=0,tY=null;
 const endLine=document.createElement('div');endLine.id='endline';document.body.appendChild(endLine);
 const atEnd=()=>mainEl.scrollTop+mainEl.clientHeight>=mainEl.scrollHeight-2;
 function endFx(){if(view!=='year'||LV!=='l3'||Date.now()<seT)return;seT=Date.now()+750;
-  if(SV==='se1'&&!reduce)yg.animate([{transform:'translateY(0)'},{transform:'translateY(-14px)',offset:.35},{transform:'translateY(0)'}],{duration:560,easing:'cubic-bezier(.2,.7,.3,1)'});
+  if(SV==='se1'&&!reduce)yg.animate([{transform:'translateY(0)'},{transform:'translateY(-14px)',offset:.35},{transform:'translateY(0)'}],{duration:300,easing:'cubic-bezier(.2,.7,.3,1)'});
   if(SV==='se3')endLine.animate([{opacity:0,width:'0px'},{opacity:.7,width:'min(420px,60vw)',offset:.45},{opacity:0,width:'min(420px,60vw)'}],{duration:900,easing:'ease-out'});}
 mainEl.addEventListener('wheel',e=>{if(e.deltaY>0&&atEnd())endFx();},{passive:true});
 mainEl.addEventListener('touchstart',e=>{tY=e.touches[0].clientY;},{passive:true});
