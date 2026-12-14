@@ -152,7 +152,31 @@ main{padding-bottom:72px}
 .o3 .yend span{transition:opacity .5s ease .6s}
 .o3 .yend:not(.in) span{opacity:0}
 .seen,.seen::before,.seen span{transition:none!important}
-.clr.undo:hover{color:#ff8a8a;text-decoration-color:#ff8a8a;text-shadow:0 0 6px rgba(255,90,90,.85),0 0 14px rgba(255,60,60,.55)}
+/* Nächstes Jahr als Vorschau, bis gescrollt wird */
+.mg.nx1,.mg.nx2,.ysep.nx1,.ysep.nx2,.yend{transition:opacity .9s ease}
+body.wait .nx2{opacity:0!important;pointer-events:none}
+.i1.wait .nx1{opacity:.22!important;pointer-events:none}
+.i2.wait .nx1{pointer-events:none}
+.i2.wait .ysep.nx1{opacity:.55!important}
+.i2.wait .mg.nx1.r0{opacity:.4!important}
+.i2.wait .mg.nx1.r1{opacity:.14!important}
+.i2.wait .mg.nx1.r2{opacity:.04!important}
+.i3.wait .mg.nx1{opacity:0!important;pointer-events:none}
+.i3.wait .ysep.nx1{opacity:.5!important}
+.i3.wait .ysep.nx1::after{content:'weiter scrollen ↓';display:block;margin-top:10px;font-size:13px;letter-spacing:.02em;color:var(--dim)}
+.ysep.nx1::after{content:'';display:block;height:0;transition:opacity .5s}
+@media (prefers-reduced-motion:reduce){.mg.nx1,.mg.nx2,.ysep.nx1,.ysep.nx2,.yend{transition:none!important}}
+#ytm{margin-bottom:4px!important}
+#yday{margin:0 0 22px;min-height:20px;font-size:13px;color:var(--dim);transition:opacity .15s}
+#yday:empty{opacity:0}
+.ytail{grid-column:1/-1;height:24px}
+/* SE2 Ausklingen: letzte Monatsreihe leiser, viel Himmel darunter */
+.se2 .ytail{height:38vh}
+.se2 .mg.last{opacity:.55}
+/* SE3 Linie */
+#endline{position:fixed;left:50%;bottom:22px;width:min(420px,60vw);height:1px;transform:translateX(-50%);background:rgba(143,182,255,.7);opacity:0;pointer-events:none;z-index:2}
+.clr.x:hover{background:none;color:#ff8a8a;text-shadow:0 0 6px rgba(255,90,90,.85),0 0 14px rgba(255,60,60,.55)}
+.clr.undo:hover{color:#fff;text-decoration-color:#fff;text-shadow:0 0 6px rgba(255,255,255,.85),0 0 14px rgba(255,255,255,.5)}
 @media (prefers-reduced-motion:reduce){.ysep,.yend,.mg.nx,.ysep::before,.yend::before{transition:none!important}}
 </style>
 </head>
@@ -169,6 +193,7 @@ main{padding-bottom:72px}
   <div id="vyear" hidden>
     <div id="yhead"><button class="yn" data-step="-1" aria-label="zurück">‹</button><h1 id="yt"></h1><button class="yn" data-step="1" aria-label="weiter">›</button></div>
     <div class="tm" id="ytm"></div>
+    <div class="tm" id="yday" aria-live="off"></div>
     <div class="yc j3" id="ygrid"></div>
   </div>
 </main>
@@ -342,15 +367,15 @@ function yearHTML(){
   return monthList().map(([y,m],idx)=>{const lead=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate();
     const cur=(m===n.getMonth()&&y===n.getFullYear())?' cur':'';
     const nm=MS[m]+(LV==='l2'&&(m===0||idx===0)?' '+y:'');
-    let h=(LV==='l3'&&m===0&&idx>0)?`<h2 class="ysep" data-k="y${y}">${y}</h2>`:'';
-    h+=`<div class="mg${LV==='l3'&&y>Y0?' nx':''}" data-k="${y}-${m}" style="transition-delay:${(m%4)*70}ms"><span class="ml${cur}">${nm}</span><b></b>${WD.map(x=>`<b>${x}</b>`).join('')}`;
+    let h=(LV==='l3'&&m===0&&idx>0)?`<h2 class="ysep${y===Y0+1?' nx1':' nx2'}" data-k="y${y}">${y}</h2>`:'';
+    h+=`<div class="mg${LV==='l3'&&y>Y0?' nx':''}${y===Y0+1?' nx1':y>Y0+1?' nx2':''} r${Math.floor(m/4)}${LV==='l3'&&y===Y0+NY-1&&m>=8?' last':''}" data-k="${y}-${m}" style="transition-delay:${(m%4)*70}ms"><span class="ml${cur}">${nm}</span><b></b>${WD.map(x=>`<b>${x}</b>`).join('')}`;
     let d=1-lead;
     while(d<=dim){h+=`<u role="button" tabindex="0" title="Woche markieren">${kw(new Date(y,m,Math.max(1,d)))}</u>`;
       for(let k=0;k<7;k++,d++){if(d<1||d>dim){h+='<i class="e"></i>';continue;}
         let c=sq(new Date(y,m,d));
         if(k===0)c=c.replace('<i class="','<i class="mz ');
         h+=c;}}
-    return h+'</div>';}).join('')+(LV==='l3'?`<div class="yend" data-k="end"><span>Ende · Dezember ${Y0+NY-1}</span></div>`:'');
+    return h+'</div>';}).join('')+(LV==='l3'?'<div class="ytail"></div>':'');
 }
 function headText(){const L=monthList(),[y1,m1]=L[0],[y2,m2]=L[L.length-1];
   if(LV==='l1')return String(y1);
@@ -380,8 +405,9 @@ let lastT=null;
 yg.addEventListener('pointerover',e=>{const t=e.target.closest('i[data-d]');if(!t)return;
   if(drag&&drag.on){return;}if(lastT&&lastT!==t)fadeNum(lastT);showNum(t);lastT=t;
   yg.querySelectorAll('.hv').forEach(x=>x.classList.remove('hv'));t.classList.add('hv');
-  const [yy,m,d]=t.dataset.d.split('-').map(Number),L=label2(m,d,yy);if(!(drag&&drag.on)){hDay=-1;setLine(L);}});
-yg.addEventListener('pointerleave',()=>{if(lastT){fadeNum(lastT);lastT=null;}yg.querySelectorAll('.hv').forEach(x=>x.classList.remove('hv'));clearHover();});
+  const [yy,m,d]=t.dataset.d.split('-').map(Number),L=label2(m,d,yy);if(drag&&drag.on){}else if(SEL.size){ydayEl.innerHTML=segsHTML(L);}else{ydayEl.innerHTML='';hDay=-1;setLine(L);}});
+const ydayEl=document.getElementById('yday');
+yg.addEventListener('pointerleave',()=>{ydayEl.innerHTML='';if(lastT){fadeNum(lastT);lastT=null;}yg.querySelectorAll('.hv').forEach(x=>x.classList.remove('hv'));clearHover();});
 function label2(m,d,y){const dt=new Date(y,m,d),ho=holidays(y).get(m+'-'+d),we=dt.getDay()%6===0;
   const segs=[[`${dt.toLocaleDateString('de-DE',{weekday:'short'}).replace('.','')}, ${d}. ${MON[m]}${y!==new Date().getFullYear()?' '+y:''}`,'']];
   if(ho)segs.push([' · ',''],[ho,'hol']);else if(we)segs.push([' · ',''],['Wochenende','wee']);return segs;}
@@ -412,7 +438,7 @@ function saveSel(){try{const v=[...SEL].map(k=>{const [y,m,d]=k.split('-').map(N
   document.cookie=v?`${CK}=${v};max-age=31536000;path=${CP};SameSite=Lax`:`${CK}=;max-age=0;path=${CP};SameSite=Lax`;}catch(e){}}
 function loadSel(){try{const m=document.cookie.match(new RegExp('(?:^|; )'+CK+'=([^;]*)'));if(!m||!m[1])return;
   m[1].split('.').forEach(t=>{const n=parseInt(t,36);if(!isFinite(n))return;const d=new Date(D0+n*864e5);SEL.add(d.getUTCFullYear()+'-'+d.getUTCMonth()+'-'+d.getUTCDate());});}catch(e){}}
-function selChanged(){saveSel();if(SEL.size&&typeof LAST!=='undefined')LAST=null;
+function selChanged(){saveSel();if(SEL.size){hDay=0;}else if(typeof ydayEl!=='undefined')ydayEl.innerHTML='';if(SEL.size&&typeof LAST!=='undefined')LAST=null;
   yg.querySelectorAll('i[data-d]').forEach(i=>i.classList.toggle('sel',SEL.has(i.dataset.d)));
   if(hDay<=0||!lastT||(drag&&drag.on)){hDay=0;lineKey='';setLine(timeSegs());}
 }
@@ -512,6 +538,33 @@ const einfo={
 let EV='e3';
 function setE(x){EV=einfo[x]?x:'e3';const v=document.getElementById('vyear');v.classList.remove('e1','e2','e3');v.classList.add(EV);document.querySelectorAll('[data-e]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e===EV));showInfo();}
 document.querySelectorAll('[data-e]').forEach(b=>b.addEventListener('click',()=>setE(b.dataset.e)));
+const iinfo={
+  i1:'<b>I1 Gedimmt.</b> Das nächste Jahr ist schon da, aber nur zu 22 % sichtbar; spätere Jahre sind ganz ausgeblendet. Beim ersten Scrollen blendet alles in 0,9 s auf. Meine Empfehlung: man ahnt, dass es weitergeht, und nichts lenkt ab.',
+  i2:'<b>I2 Verlauf.</b> Das nächste Jahr läuft nach unten aus: Jahreszahl 55 %, erste Monatsreihe 40 %, zweite 14 %, dritte fast unsichtbar. Beim Scrollen wird alles voll.',
+  i3:'<b>I3 Nur Jahreszahl.</b> Vom nächsten Jahr steht nur „2027“ mit „weiter scrollen ↓“ da; die Monate erscheinen erst beim Scrollen.'
+};
+let IV='i1';
+function setI(x){IV=iinfo[x]?x:'i1';document.body.classList.remove('i1','i2','i3');document.body.classList.add(IV,'wait');document.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i===IV));mainEl.scrollTop=0;showInfo();}
+document.querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>setI(b.dataset.i)));
+mainEl.addEventListener('scroll',()=>{if(mainEl.scrollTop>8)document.body.classList.remove('wait');},{passive:true});
+/* Ende der Liste */
+let SV='se1',seT=0,tY=null;
+const endLine=document.createElement('div');endLine.id='endline';document.body.appendChild(endLine);
+const atEnd=()=>mainEl.scrollTop+mainEl.clientHeight>=mainEl.scrollHeight-2;
+function endFx(){if(view!=='year'||LV!=='l3'||Date.now()<seT)return;seT=Date.now()+750;
+  if(SV==='se1'&&!reduce)yg.animate([{transform:'translateY(0)'},{transform:'translateY(-14px)',offset:.35},{transform:'translateY(0)'}],{duration:560,easing:'cubic-bezier(.2,.7,.3,1)'});
+  if(SV==='se3')endLine.animate([{opacity:0,width:'0px'},{opacity:.7,width:'min(420px,60vw)',offset:.45},{opacity:0,width:'min(420px,60vw)'}],{duration:900,easing:'ease-out'});}
+mainEl.addEventListener('wheel',e=>{if(e.deltaY>0&&atEnd())endFx();},{passive:true});
+mainEl.addEventListener('touchstart',e=>{tY=e.touches[0].clientY;},{passive:true});
+mainEl.addEventListener('touchmove',e=>{if(tY!==null&&e.touches[0].clientY<tY-12&&atEnd())endFx();},{passive:true});
+addEventListener('keydown',e=>{if((e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '||e.key==='End')&&atEnd()&&!e.target.closest('button,u'))endFx();});
+const seinfo={
+  se1:'<b>SE1 Nachfedern.</b> Scrollt man am Ende weiter, zieht der Kalender 14 px nach oben und federt sanft zurück (0,56 s). Meine Empfehlung: man spürt das Ende, ohne dass etwas aufleuchtet.',
+  se2:'<b>SE2 Ausklingen.</b> Die letzten Monate (Sep–Dez 2029) sind leiser, darunter bleibt viel Himmel frei. Die Liste läuft ruhig aus, ohne Bewegung.',
+  se3:'<b>SE3 Linie.</b> Scrollt man am Ende weiter, wächst unten kurz eine feine blaue Linie aus der Mitte und verblasst wieder.'
+};
+function setSE(x){SV=seinfo[x]?x:'se1';document.body.classList.remove('se1','se2','se3');document.body.classList.add(SV);document.querySelectorAll('[data-se]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.se===SV));const i=document.getElementById('seinfo');if(i)i.innerHTML=seinfo[SV];}
+document.querySelectorAll('[data-se]').forEach(b=>b.addEventListener('click',()=>{setSE(b.dataset.se);mainEl.scrollTop=mainEl.scrollHeight;}));
 let XV='x1';
 const xinfo={
   x12:'<b>X1 + X2 mit rückgängig.</b> ✕ hinter der Zählung oder ins Leere tippen hebt alles auf. Danach steht 8 s lang „Auswahl aufgehoben · rückgängig“ in der Zeile; ein Tippen darauf (oder Strg+Z) holt alle Tage zurück. Strg+Z geht auch später noch, solange nichts Neues markiert wurde.',
@@ -530,7 +583,7 @@ const qinfo={
 };
 function setQ(x){QV=qinfo[x]?x:'q1';document.querySelectorAll('[data-q]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===QV));showInfo();}
 document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>setQ(b.dataset.q)));
-function showInfo(){if(!document.getElementById('info'))return;document.getElementById('info').innerHTML=linfo[LV]+'<br><b>Q1 Kasten</b> (gewählt): gedrückt halten und ziehen, am Handy erst ⅓ s halten. Beginnt man auf einem markierten Tag, wird aufgehoben. Beim Ziehen erscheinen keine Zahlen.<br>'+(typeof cinfo!=='undefined'?cinfo[CV]:'')+'<br>'+xinfo[XV]+' Esc hebt immer auf.<br>'+einfo[EV]+'<br>'+(typeof oinfo!=='undefined'?oinfo[OV]:'')+' Die Vorschau zeigt die Bewegung auch bei ausgeschalteten Animationseffekten; die fertige Seite beachtet deine Windows-Einstellung.<br><b>Speichern.</b> Markierte Tage stehen in einem Cookie (1 Jahr gültig) und sind nach dem Neuladen wieder da.';}
+function showInfo(){if(!document.getElementById('info'))return;if(typeof iinfo!=='undefined'&&document.getElementById('info')){document.getElementById('info').innerHTML=iinfo[IV]+'<br><span style="opacity:.8">Gewählt: L3 · Q1/C1 · O1 · E2 · X1+X2. Zum erneuten Ansehen Variante antippen (springt nach oben).</span>';return;}document.getElementById('info').innerHTML=linfo[LV]+'<br><b>Q1 Kasten</b> (gewählt): gedrückt halten und ziehen, am Handy erst ⅓ s halten. Beginnt man auf einem markierten Tag, wird aufgehoben. Beim Ziehen erscheinen keine Zahlen.<br>'+(typeof cinfo!=='undefined'?cinfo[CV]:'')+'<br>'+xinfo[XV]+' Esc hebt immer auf.<br>'+einfo[EV]+'<br>'+(typeof oinfo!=='undefined'?oinfo[OV]:'')+' Die Vorschau zeigt die Bewegung auch bei ausgeschalteten Animationseffekten; die fertige Seite beachtet deine Windows-Einstellung.<br><b>Speichern.</b> Markierte Tage stehen in einem Cookie (1 Jahr gültig) und sind nach dem Neuladen wieder da.';}
 const linfo={
   l1:'<b>L1 Blättern.</b> Pfeile neben der Jahreszahl (oder ← →) zeigen das vorige oder nächste Jahr. Ist ein anderes Jahr offen, steht „zurück zu heute“ in der Zeile. Meine Empfehlung: ruhig, ein Jahr auf einen Blick.',
   l2:'<b>L2 Fortlaufend.</b> Immer 12 Monate ab dem aktuellen Monat, also über den Jahreswechsel. Pfeile (oder ← →) schieben um einen Monat.',
@@ -540,7 +593,7 @@ function setL(x){LV=linfo[x]?x:'l1';OFF=0;NY=4;document.querySelectorAll('[data-
   showInfo();
   renderYear();mainEl.scrollTop=0;lineKey='';setLine(timeSegs());}
 document.querySelectorAll('[data-l]').forEach(b=>b.addEventListener('click',()=>setL(b.dataset.l)));
-loadSel();size();render();yv='y1';setC('c1');document.body.classList.add('o1');setL('l3');setQ('q1');setX('x12');setE('e2');setO('o1');setView(location.hash.slice(1));start();
+loadSel();size();render();yv='y1';setC('c1');document.body.classList.add('o1');setL('l3');setQ('q1');setX('x12');setE('e2');setO('o1');setI('i1');setSE('se1');setView(location.hash.slice(1));start();
 setInterval(()=>{render();if(view==='year'){if(!document.querySelector('#ygrid s[style*="opacity: 1"]')&&!document.querySelector('#ygrid s')?.getAnimations().length)renderYear();if(!hDay){lineKey='';setLine(timeSegs());}}if(reduce)start();},30000);
 }
 </script>
