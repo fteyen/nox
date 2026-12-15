@@ -356,9 +356,34 @@ body.sx.dg2.dg2.dg2.dg2.dg2.dg2 .n4 .mg i.bf:not(.hv) s{color:#cfe8d8!important}
 body.sx.dg2.dg2.dg2.dg2.dg2.dg2 .yc i[data-d].bf:not(.sel):not(.hv),body.sx.dg2.dg2.dg2.dg2.dg2.dg2 .dots .d.bf{box-shadow:inset 0 0 0 2px rgba(255,255,255,0),inset 0 0 0 1px #7fc79b,0 0 6px rgba(0,0,0,.9)!important}
 body.sx.dg3.dg3.dg3.dg3.dg3.dg3 .yc i[data-d].bf,body.sx.dg3.dg3.dg3.dg3.dg3.dg3 .dots .d.bf{background:repeating-linear-gradient(135deg,#2e6b46 0 3px,#22523a 3px 6px)!important}
 body.sx.dg3.dg3.dg3.dg3.dg3.dg3 .n4 .mg i.bf:not(.hv) s{color:#cfe8d8!important}
+
+/* Zahlen nur in ausgewählten Feldern */
+body.ze1{--nin:.4s;--nout:1.5s;--nd:0s}
+body.sx.ze1.ze1.ze1.ze1.ze1.ze1.ze1.ze1 .n4 .mg i.za:not(.t):not(.bf):not(.sf1):not(.sel):not(.hv) s{color:transparent!important}
+body.ze1.ze1 .mg i[data-d] s{transition:color var(--nout) ease var(--nd)!important}
+body.ze1.ze1 .mg i[data-d].hv s{transition:color var(--nin) ease!important}
+body.ze2{--nin:.8s;--nout:3s;--nd:0s}
+body.sx.ze2.ze2.ze2.ze2.ze2.ze2.ze2.ze2 .n4 .mg i.za:not(.t):not(.bf):not(.sf1):not(.sel):not(.hv) s{color:transparent!important}
+body.ze2.ze2 .mg i[data-d] s{transition:color var(--nout) ease var(--nd)!important}
+body.ze2.ze2 .mg i[data-d].hv s{transition:color var(--nin) ease!important}
+body.ze3{--nin:.3s;--nout:3s;--nd:2s}
+body.sx.ze3.ze3.ze3.ze3.ze3.ze3.ze3.ze3 .n4 .mg i.za:not(.t):not(.bf):not(.sf1):not(.sel):not(.hv) s{color:transparent!important}
+body.ze3.ze3 .mg i[data-d] s{transition:color var(--nout) ease var(--nd)!important}
+body.ze3.ze3 .mg i[data-d].hv s{transition:color var(--nin) ease!important}
+
+/* Kontrast der Zahlen */
+body.sx.kz1.kz1.kz1.kz1.kz1.kz1 .n4 .mg i[data-d]:not(.t):not(.bf) s{color:#fff!important}
+body.sx.kz2.kz2.kz2.kz2.kz2.kz2 .n4 .mg i[data-d]:not(.t):not(.bf) s{color:#fff!important}
+body.sx.kz2.kz2.kz2.kz2.kz2.kz2 .n4 .mg i[data-d]:is(.we,.ho,.sf):not(.t):not(.bf):not(.sel) s{color:#0b1122!important;font-weight:600!important}
+body.sx.kz3.kz3.kz3.kz3.kz3.kz3 .n4 .mg i[data-d]:not(.t):not(.bf) s{color:#fff!important;font-weight:600!important}
+
+/* Heute: Blau #6f8cff, Zahl weiß fett */
+body.st3.sx.hw{--now:#6f8cff}
+body.sx.hw.hw.hw.hw.hw.hw .yc i[data-d].t{background:#6f8cff!important}
+body.sx.tz.tz.tz.tz.hw.hw.hw.hw .n4 .mg i.t s,body.sx.tz.tz.tz.tz.hw.hw.hw.hw .n4 .mg i.t.sel s,body.sx.tz.tz.tz.tz.hw.hw.hw.hw .n4 .mg i.t.hv s{color:#fff!important;font-weight:600!important;background:none!important}
 </style>
 </head>
-<body class="dg1 sb2 tz af1 fb3 sf2 ru1 mk3 mk3b gr g1 st3 sx hzd hzy hb1">
+<body class="hw kz1 ze1 dg1 sb2 tz af1 fb3 sf2 ru1 mk3 mk3b gr g1 st3 sx hzd hzy hb1">
 <canvas id="sky" aria-hidden="true"></canvas>
 <main>
 
@@ -823,5 +848,5 @@ document.addEventListener('pointermove',e=>{if(bfP&&Math.hypot(e.clientX-bfP.x,e
 
 }
 </script>
-</body>
+<script>(()=>{const off=()=>document.querySelectorAll(".yc i.hv").forEach(x=>x.classList.remove("hv"));document.addEventListener("pointerover",e=>{if(!e.target.closest||!e.target.closest(".yc i[data-d]"))off();});document.documentElement.addEventListener("pointerleave",off);const f1=()=>document.querySelectorAll(".yc i.sf:not([data-f1])").forEach(i=>{i.dataset.f1=1;const[y,m,d]=i.dataset.d.split("-").map(Number),p=new Date(y,m,d-1);if(typeof SF==="function"&&!SF(p.getFullYear(),p.getMonth(),p.getDate()))i.classList.add("sf1");});f1();const yc=document.querySelector(".yc")||document.body;new MutationObserver(f1).observe(yc.parentNode||yc,{childList:true,subtree:true});addEventListener("blur",off);})()</script></body>
 </html>
