@@ -404,9 +404,29 @@ body.ko2.ko2.ko2.ko2 #yinfo::before{bottom:-28px;background:linear-gradient(rgba
 body.ko3.ko3.ko3.ko3 #ycur{display:block;position:absolute;left:0;top:50%;transform:translateY(-50%);font-size:17px;color:var(--ink);opacity:0;transition:opacity .3s}
 body.ko3.ko3.ko3.ko3 #yinfo.up #ycur{opacity:1}
 @media (max-width:700px){#ycur{position:static!important;transform:none!important;margin-bottom:2px}}
+
+/* Knopf zum heutigen Tag */
+#ygo{display:none}
+#yinfo #ygo{position:absolute;z-index:2;right:0;top:7px;height:32px;padding:0 6px;border:0;background:transparent;font:inherit;font-size:15px;color:var(--dim);cursor:pointer;border-radius:8px;transition:opacity .3s,color .15s;text-shadow:0 1px 2px rgba(0,0,0,.9)}
+#yinfo #ygo:hover{color:var(--hov)}
+#yinfo #ygo:focus-visible{outline:2px solid var(--hov);outline-offset:2px}
+#yinfo #ygo i{display:none}
+#yinfo #ygo b{font-weight:400}
+body.sh1.sh1.sh1.sh1 #yinfo.away #ygo{opacity:1}
+body.sh2.sh2.sh2.sh2 #yinfo.away #ygo{opacity:1}
+body.sh3.sh3.sh3.sh3 #yinfo.away #ygo{opacity:1}
+body.sh1.sh1.sh1.sh1 #yinfo #ygo{display:block;opacity:0;pointer-events:none}
+body.sh1.sh1.sh1.sh1 #yinfo.away #ygo{pointer-events:auto}
+body.sh2.sh2.sh2.sh2 #yinfo #ygo{display:block;opacity:.45}
+body.sh3.sh3.sh3.sh3 #yinfo #ygo{display:flex;align-items:center;gap:8px;left:0;right:auto;opacity:0;pointer-events:none;font-size:0}
+body.sh3.sh3.sh3.sh3 #yinfo.away #ygo{pointer-events:auto}
+body.sh3.sh3.sh3.sh3 #yinfo #ygo i{display:block;width:17px;height:17px;border-radius:3px;background:var(--now)}
+body.sh3.sh3.sh3.sh3 #yinfo #ygo b{font-size:15px;order:2}
+body.sh3.sh3.sh3.sh3 #yinfo #ygo:hover i{filter:brightness(1.3) saturate(1.1)}
+@media (max-width:700px){#yinfo #ygo{top:auto;bottom:6px}}
 </style>
 </head>
-<body class="ko2 hw kz1 ze1 dg1 sb2 tz af1 fb3 sf2 ru1 mk3 mk3b gr g1 st3 sx hzd hzy hb1">
+<body class="sh1 ko2 hw kz1 ze1 dg1 sb2 tz af1 fb3 sf2 ru1 mk3 mk3b gr g1 st3 sx hzd hzy hb1">
 <canvas id="sky" aria-hidden="true"></canvas>
 <main>
 
@@ -418,7 +438,7 @@ body.ko3.ko3.ko3.ko3 #yinfo.up #ycur{opacity:1}
   </div>
   <div id="vyear" hidden>
     <div id="yhead"><button class="yn" data-step="-1" aria-label="zurück">‹</button><h1 id="yt"></h1><button class="yn" data-step="1" aria-label="weiter">›</button></div>
-    <div id="yinfo"><span id="ycur" aria-hidden="true"></span><div class="tm" id="ytm"></div>
+    <div id="yinfo"><span id="ycur" aria-hidden="true"></span><button id="ygo" type="button" aria-label="zum heutigen Tag" title="zum heutigen Tag"><b class="ar">↑</b> heute<i></i></button><div class="tm" id="ytm"></div>
     <div class="tm" id="yday" aria-live="off"></div></div>
     <div class="yc j3" id="ygrid"></div>
   </div>
@@ -871,5 +891,5 @@ document.addEventListener('pointermove',e=>{if(bfP&&Math.hypot(e.clientX-bfP.x,e
 
 }
 </script>
-<script>(()=>{const off=()=>document.querySelectorAll(".yc i.hv").forEach(x=>x.classList.remove("hv"));document.addEventListener("pointerover",e=>{if(!e.target.closest||!e.target.closest(".yc i[data-d]"))off();});document.documentElement.addEventListener("pointerleave",off);const f1=()=>document.querySelectorAll(".yc i.sf:not([data-f1])").forEach(i=>{i.dataset.f1=1;const[y,m,d]=i.dataset.d.split("-").map(Number),p=new Date(y,m,d-1);if(typeof SF==="function"&&!SF(p.getFullYear(),p.getMonth(),p.getDate()))i.classList.add("sf1");});f1();const yc=document.querySelector(".yc")||document.body;new MutationObserver(f1).observe(yc.parentNode||yc,{childList:true,subtree:true});addEventListener("blur",off);})()</script><script>(()=>{const m=document.querySelector("main"),bar=document.getElementById("yinfo"),cur=document.getElementById("ycur"),yt=document.getElementById("yt"),yh=document.getElementById("yhead");if(!m||!bar)return;function upd(){const b=bar.getBoundingClientRect().bottom;let y=yt.textContent;document.querySelectorAll("#ygrid .ysep").forEach(s=>{if(s.getBoundingClientRect().top<b+40)y=s.textContent;});cur.textContent=y;bar.classList.toggle("up",yh.getBoundingClientRect().bottom<0);bar.classList.toggle("st",m.scrollTop>0&&bar.getBoundingClientRect().top<=1);}m.addEventListener("scroll",upd,{passive:true});addEventListener("resize",upd);setTimeout(upd,300);})()</script></body>
+<script>(()=>{const off=()=>document.querySelectorAll(".yc i.hv").forEach(x=>x.classList.remove("hv"));document.addEventListener("pointerover",e=>{if(!e.target.closest||!e.target.closest(".yc i[data-d]"))off();});document.documentElement.addEventListener("pointerleave",off);const f1=()=>document.querySelectorAll(".yc i.sf:not([data-f1])").forEach(i=>{i.dataset.f1=1;const[y,m,d]=i.dataset.d.split("-").map(Number),p=new Date(y,m,d-1);if(typeof SF==="function"&&!SF(p.getFullYear(),p.getMonth(),p.getDate()))i.classList.add("sf1");});f1();const yc=document.querySelector(".yc")||document.body;new MutationObserver(f1).observe(yc.parentNode||yc,{childList:true,subtree:true});addEventListener("blur",off);})()</script><script>(()=>{const m=document.querySelector("main"),bar=document.getElementById("yinfo"),cur=document.getElementById("ycur"),yt=document.getElementById("yt"),yh=document.getElementById("yhead");if(!m||!bar)return;function upd(){const b=bar.getBoundingClientRect().bottom;let y=yt.textContent;document.querySelectorAll("#ygrid .ysep").forEach(s=>{if(s.getBoundingClientRect().top<b+40)y=s.textContent;});cur.textContent=y;bar.classList.toggle("up",yh.getBoundingClientRect().bottom<0);bar.classList.toggle("st",m.scrollTop>0&&bar.getBoundingClientRect().top<=1);}m.addEventListener("scroll",upd,{passive:true});addEventListener("resize",upd);setTimeout(upd,300);})()</script><script>(()=>{const m=document.querySelector("main"),bar=document.getElementById("yinfo"),go=document.getElementById("ygo"),ar=go&&go.querySelector(".ar");if(!m||!bar||!go)return;const red=matchMedia("(prefers-reduced-motion: reduce)");function upd(){const t=document.querySelector("#ygrid i.t");if(!t){bar.classList.remove("away");return;}const r=t.getBoundingClientRect(),top=bar.getBoundingClientRect().bottom,bot=innerHeight;const away=r.bottom<top||r.top>bot;bar.classList.toggle("away",away);ar.textContent=r.bottom<top?"↑":"↓";}go.addEventListener("click",e=>{e.stopPropagation();const t=document.querySelector("#ygrid i.t");if(!t)return;const r=t.getBoundingClientRect();m.scrollTo({top:m.scrollTop+r.top-innerHeight/2,behavior:red.matches?"auto":"smooth"});});go.addEventListener("pointerdown",e=>e.stopPropagation());m.addEventListener("scroll",upd,{passive:true});addEventListener("resize",upd);addEventListener("hashchange",()=>setTimeout(upd,50));setTimeout(upd,300);})()</script></body>
 </html>
