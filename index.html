@@ -346,9 +346,19 @@ body.sx.sb3.sb3.sb3.sb3.sb3 .yc i[data-d].t{background:#fff!important;box-shadow
 
 /* Heute überall hellblau */
 body.st3.sx{--now:#8fb6ff}
+
+/* Bewegliche Ferientage dunkelgrün */
+.bft{color:#7fc79b}
+body.sx.dg1.dg1.dg1.dg1.dg1.dg1 .yc i[data-d].bf,body.sx.dg1.dg1.dg1.dg1.dg1.dg1 .dots .d.bf{background:#2e6b46!important}
+body.sx.dg1.dg1.dg1.dg1.dg1.dg1 .n4 .mg i.bf:not(.hv) s{color:#cfe8d8!important}
+body.sx.dg2.dg2.dg2.dg2.dg2.dg2 .yc i[data-d].bf,body.sx.dg2.dg2.dg2.dg2.dg2.dg2 .dots .d.bf{background:#2e6b46!important}
+body.sx.dg2.dg2.dg2.dg2.dg2.dg2 .n4 .mg i.bf:not(.hv) s{color:#cfe8d8!important}
+body.sx.dg2.dg2.dg2.dg2.dg2.dg2 .yc i[data-d].bf:not(.sel):not(.hv),body.sx.dg2.dg2.dg2.dg2.dg2.dg2 .dots .d.bf{box-shadow:inset 0 0 0 2px rgba(255,255,255,0),inset 0 0 0 1px #7fc79b,0 0 6px rgba(0,0,0,.9)!important}
+body.sx.dg3.dg3.dg3.dg3.dg3.dg3 .yc i[data-d].bf,body.sx.dg3.dg3.dg3.dg3.dg3.dg3 .dots .d.bf{background:repeating-linear-gradient(135deg,#2e6b46 0 3px,#22523a 3px 6px)!important}
+body.sx.dg3.dg3.dg3.dg3.dg3.dg3 .n4 .mg i.bf:not(.hv) s{color:#cfe8d8!important}
 </style>
 </head>
-<body class="sb2 tz af1 fb3 sf2 ru1 mk3 mk3b gr g1 st3 sx hzd hzy hb1">
+<body class="dg1 sb2 tz af1 fb3 sf2 ru1 mk3 mk3b gr g1 st3 sx hzd hzy hb1">
 <canvas id="sky" aria-hidden="true"></canvas>
 <main>
 
@@ -368,10 +378,15 @@ body.st3.sx{--now:#8fb6ff}
 <div id="swbox" role="group" aria-label="Ansicht"><button data-go="heute">Heute</button><span>·</span><button data-go="jahr">Jahr</button></div>
 <script>
 // Schulferien NRW (Ferienordnung NRW, BASS 12-65 Nr. 1, bis 2029/30): Name, erster, letzter Ferientag
+// Bewegliche Ferientage (Schulkonferenz): feste Termine, Rechtsklick schaltet um, Cookie nox_bft
+const BFL=[];
+const BFS=new Set();(()=>{let c=null;try{const m=document.cookie.match(/(?:^|; )nox_bft=([^;]*)/);if(m)c=m[1];}catch(e){}
+  if(c!==null){c.split('.').forEach(k=>k&&BFS.add(k));}else BFL.forEach(s=>{const[y,m,d]=s.split('-').map(Number);BFS.add(y+'-'+(m-1)+'-'+d);});})();
+function saveBF(){try{const cp=location.pathname.replace(/[^/]*$/,'')||'/';document.cookie=`nox_bft=${[...BFS].join('.')};max-age=31536000;path=${cp};SameSite=Lax`;}catch(e){}}
 const SFR=[['Weihnachtsferien','2025-12-22','2026-01-06'],['Osterferien','2026-03-30','2026-04-11'],['Pfingstferien','2026-05-26','2026-05-26'],['Sommerferien','2026-07-20','2026-09-01'],['Herbstferien','2026-10-17','2026-10-31'],['Weihnachtsferien','2026-12-23','2027-01-06'],['Osterferien','2027-03-22','2027-04-03'],['Pfingstferien','2027-05-18','2027-05-18'],['Sommerferien','2027-07-19','2027-08-31'],['Herbstferien','2027-10-23','2027-11-06'],['Weihnachtsferien','2027-12-24','2028-01-08'],['Osterferien','2028-04-10','2028-04-22'],['Sommerferien','2028-07-10','2028-08-22'],['Herbstferien','2028-10-23','2028-11-04'],['Weihnachtsferien','2028-12-21','2029-01-05'],['Osterferien','2029-03-26','2029-04-07'],['Pfingstferien','2029-05-22','2029-05-22'],['Sommerferien','2029-07-02','2029-08-14'],['Herbstferien','2029-10-15','2029-10-27'],['Weihnachtsferien','2029-12-20','2030-01-04']];
 const SFL=SFR.map(([n,a,b])=>{const p=s=>{const[y,m,d]=s.split('-').map(Number);return +new Date(y,m-1,d);};return[p(a),p(b),n];});
 
-function FB(segs,y,m,d){const t=+new Date(y,m,d),r=SFL.find(r=>t>=r[0]&&t<=r[1]);if(!r)return;let s=r[2];
+function FB(segs,y,m,d){if(BFS.has(y+'-'+m+'-'+d))segs.push([' · ',''],['beweglicher Ferientag','bft']);const t=+new Date(y,m,d),r=SFL.find(r=>t>=r[0]&&t<=r[1]);if(!r)return;let s=r[2];
   if(document.body.classList.contains('fb2')){const n=Math.round((r[1]-r[0])/864e5)+1,k=Math.round((t-r[0])/864e5)+1;s+=` · Tag ${k} von ${n}`;}
   segs.push([' · ',''],[s,'fer']);}
 const SF=(y,m,d)=>{const t=+new Date(y,m,d);for(const r of SFL)if(t>=r[0]&&t<=r[1])return r[2];return "";};
@@ -468,7 +483,7 @@ function render(){
   let dots='';
   for(let i=1;i<=dim;i++){
     const wdn=new Date(y,m,i).getDay(),we=wdn===0||wdn===6,ho=H.get(m+'-'+i);
-    const cls=(i<day?'p':i===day?'t':'f')+(ho?' ho':we?' we':'')+(SF(y,m,i)?' sf':'');
+    const cls=(i<day?'p':i===day?'t':'f')+(ho?' ho':we?' we':'')+(SF(y,m,i)?' sf':'')+(BFS.has(y+'-'+m+'-'+i)?' bf':'');
     dots+=`<i class="d ${cls}${wdn===1?' mo':''}"></i>`;
   }
   const el=document.getElementById('dots');
@@ -538,7 +553,7 @@ function monthList(){const n=new Date();
 function yearHTML(){
   const n=new Date(),today=+new Date(n.getFullYear(),n.getMonth(),n.getDate()),HC={};
   const sq=d=>{const y=d.getFullYear(),H=HC[y]||(HC[y]=holidays(y)),t=+d<today?'p':+d===today?'t':'f',w=d.getDay(),ho=H.get(d.getMonth()+'-'+d.getDate());
-    const k=y+'-'+d.getMonth()+'-'+d.getDate();return `<i class="${t}${ho?' ho':(w===0||w===6)?' we':''}${SF(y,d.getMonth(),d.getDate())?' sf':''}${SEL.has(k)?' sel':''}" data-d="${k}"><s>${d.getDate()}</s></i>`;};
+    const k=y+'-'+d.getMonth()+'-'+d.getDate();return `<i class="${t}${ho?' ho':(w===0||w===6)?' we':''}${SF(y,d.getMonth(),d.getDate())?' sf':''}${BFS.has(k)?' bf':''}${SEL.has(k)?' sel':''}" data-d="${k}"><s>${d.getDate()}</s></i>`;};
   const g=document.getElementById('ygrid');g.className='yc j3 '+yv+' '+mv+' '+nv+' '+LV;
   return monthList().map(([y,m],idx)=>{const lead=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate();
     const cur=(m===n.getMonth()&&y===n.getFullYear())?' cur':'';
@@ -601,12 +616,13 @@ swb.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)ret
 addEventListener('hashchange',()=>setView(location.hash.slice(1)));
 ZH=3000;ZF=5000;let mv='m3',nv='n4';
 /* Markieren und zählen */
-const isWork=k=>{const [y,m,d]=k.split('-').map(Number),w=new Date(y,m,d).getDay();return w>0&&w<6&&!holidays(y).get(m+'-'+d);};
+const isWork=k=>{const [y,m,d]=k.split('-').map(Number),w=new Date(y,m,d).getDay();return w>0&&w<6&&!holidays(y).get(m+'-'+d)&&!BFS.has(k);};
 const isWeekday=k=>{const p=k.split('-').map(Number),w=(p.length===3?new Date(p[0],p[1],p[2]):new Date(new Date().getFullYear(),p[0],p[1])).getDay();return w>0&&w<6;};
 /* Zählung: Arbeitstage + Wochenende + Feiertage (Mo–Fr) = alle markierten Tage */
-function countSegs(){const n=SEL.size,a=[...SEL],w=a.filter(isWork).length,we=a.filter(k=>!isWeekday(k)).length,ft=n-w-we;
+function countSegs(){const n=SEL.size,a=[...SEL],w=a.filter(isWork).length,we=a.filter(k=>!isWeekday(k)).length,bf=a.filter(k=>{const[y,m,d]=k.split('-').map(Number);return BFS.has(k)&&isWeekday(k)&&!holidays(y).get(m+'-'+d);}).length,ft=n-w-we-bf;
   let t=` · ${w} ${w===1?'Arbeitstag':'Arbeitstage'}`;
   if(we)t+=` · ${we} ${we===1?'Wochenendtag':'Wochenendtage'}`;
+  if(bf)t+=` · ${bf} bewegl. ${bf===1?'Ferientag':'Ferientage'}`;
   if(ft)t+=` · ${ft} ${ft===1?'Feiertag':'Feiertage'}`;
   return[[`${n} ${n===1?'Tag':'Tage'}`,'cnt'],[t+' · ',''],[XV!=='x2'&&XV!=='x3'?'✕':'aufheben',XV!=='x2'&&XV!=='x3'?'clr x':'clr']];}
 const CK='nox_tage',CP=location.pathname.replace(/[^/]*$/,'')||'/',D0=Date.UTC(2000,0,1);
@@ -786,6 +802,25 @@ function run(){const on=document.body.classList.contains('fb3');let key='',r=nul
 const mo=new MutationObserver(run);
 const go=()=>mo.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});
 setTimeout(go,0);})();
+
+let bfT=null,bfP=null,bfSup=false,lastPT='mouse';
+function toggleBF(k){if(BFS.has(k))BFS.delete(k);else BFS.add(k);saveBF();
+  document.querySelectorAll(`#ygrid i[data-d="${k}"]`).forEach(x=>x.classList.toggle('bf',BFS.has(k)));
+  const[yy,mm,dd]=k.split('-').map(Number);if(yy===hy&&mm===hm){const ds=document.querySelectorAll('#dots .d');if(ds[dd-1])ds[dd-1].classList.toggle('bf',BFS.has(k));}
+  if(SEL.size)selChanged();lineKey='';const hv=document.querySelector('#ygrid i.hv[data-d]');if(view==='year'&&hv&&hv.dataset.d===k){const L=label2(mm,dd,yy);if(SEL.size)ydayEl.innerHTML=segsHTML(L);else setLine(L);}else if(view!=='year'&&yy===hy&&mm===hm){const L=label(dd),sg=[[L.short,'']];if(L.ho)sg.push([' · ',''],[L.ho,'hol']);else if(L.we)sg.push([' · ',''],['Wochenende','wee']);FB(sg,hy,hm,dd);setLine(sg);}hDay=-1;}
+function bfKey(t){const yi=t.closest('#ygrid i[data-d]');if(yi)return yi.dataset.d;
+  if(t.closest('#dots')){const dv=document.querySelector('#dots .d.hv');if(dv){const i=[...dv.parentNode.children].indexOf(dv)+1;return hy+'-'+hm+'-'+i;}}return null;}
+/* Maus: Rechtsklick */
+document.addEventListener('contextmenu',e=>{const k=bfKey(e.target);if(!k)return;e.preventDefault();if(lastPT!=='mouse')return;toggleBF(k);});
+/* Touch: lang drücken (0,8 s) ohne Bewegen */
+document.addEventListener('pointerdown',e=>{lastPT=e.pointerType;if(e.pointerType==='mouse')return;
+  if(!e.target.closest('#ygrid i[data-d],#dots'))return;const t=e.target;bfP={x:e.clientX,y:e.clientY};clearTimeout(bfT);
+  bfT=setTimeout(()=>{const k=bfKey(t);bfP=null;if(!k)return;
+    if(drag){if(drag.on){SEL.clear();drag.base.forEach(x=>SEL.add(x));selChanged();}drag.keys=null;endDrag();}
+    toggleBF(k);bfSup=true;noClick=true;if(navigator.vibrate)navigator.vibrate(15);},800);},true);
+document.addEventListener('pointermove',e=>{if(bfP&&Math.hypot(e.clientX-bfP.x,e.clientY-bfP.y)>8){clearTimeout(bfT);bfP=null;}},true);
+['pointerup','pointercancel'].forEach(ty=>document.addEventListener(ty,()=>{clearTimeout(bfT);bfP=null;if(bfSup){noClick=true;setTimeout(()=>{noClick=false;bfSup=false;},400);}},true));
+
 }
 </script>
 </body>
